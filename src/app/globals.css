@@ -155,8 +155,10 @@
   --z-raised: 10;
   --z-sticky: 100;
   --z-header: 200;
+  /* Overlay sits BETWEEN header and drawers/sheets: sheet content
+     (--z-drawer) must stay above its own backdrop to stay clickable. */
+  --z-overlay: 250;
   --z-drawer: 300;
-  --z-overlay: 400;
   --z-modal: 500;
   --z-popover: 600;
   --z-toast: 700;

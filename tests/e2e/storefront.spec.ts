@@ -59,12 +59,15 @@ test("desktop mega menu lists categories and featured tiles", async ({ page }) =
 
 test("quick choose-size flow adds a line and updates cart badges", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 640, "choose-size button is mobile-only");
-  const variant = await firstVariant(page);
+  await firstVariant(page); // sanity: the product has an in-stock variant via API
   await page.goto("/");
   const card = page.locator("article", { hasText: "আরবান রানার" }).first();
   await card.getByRole("button", { name: "সাইজ বাছুন" }).click();
 
-  const sizeButton = page.getByRole("dialog").locator("button:enabled", { hasText: `UK ${variant.size}` }).first();
+  // The sheet enables the sizes that are in stock for its default color —
+  // pick any enabled UK size (which exact one depends on admin-editable stock).
+  const sizeButton = page.getByRole("dialog").locator("button:enabled", { hasText: /UK \d/ }).first();
+  await expect(sizeButton).toBeVisible();
   await sizeButton.click();
   await page.getByRole("button", { name: "কার্টে যোগ করুন" }).click();
 

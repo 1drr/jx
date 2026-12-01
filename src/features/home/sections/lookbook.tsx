@@ -1,63 +1,82 @@
-import { getTranslations } from "next-intl/server";
 import { Camera } from "lucide-react";
 import { MediaImage } from "@/components/media/media-image";
 import { getStoreSettings } from "@/features/store/data";
+import { pick } from "./registry-types";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { SectionComponentProps } from "./registry";
 
-const LOOKS = [
-  { src: "/lookbook/look1.webp", alt: "Street style look" },
-  { src: "/lookbook/look2.webp", alt: "Walking in white sneakers" },
-  { src: "/lookbook/look3.webp", alt: "Leather craftsmanship close-up" },
-  { src: "/lookbook/look4.webp", alt: "Shoe collection flat lay" },
-] as const;
+interface LookbookImage {
+	key?: string | null;
+	altBn?: string;
+	altEn?: string;
+}
 
 /**
  * Lookbook — Instagram-style flat image tiles linking to the shop's social
- * gallery (URL admin-editable via settings). Pure static imagery; no async
- * data fetch beyond settings, no skeleton needed.
+ * gallery. Images come from the section config (R2 keys, uploaded in the
+ * Homepage Builder); the social URL stays settings-driven.
  */
-export async function Lookbook() {
-  const t = await getTranslations("home.lookbook");
-  const settings = await getStoreSettings();
+export async function Lookbook({ config, locale }: SectionComponentProps) {
+	const settings = await getStoreSettings();
+	const c = config as { titleBn?: string; titleEn?: string; images?: LookbookImage[] };
+	const images = (c.images ?? []).filter((i) => i.key).slice(0, 8);
+	if (images.length === 0) return null;
 
-  return (
-    <section aria-labelledby="lookbook-title">
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="lookbook-title" className="text-h3">
-            {t("title")}
-          </h2>
-          <a
-            href={settings.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="focus-flat inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-body-sm font-medium outline-offset-2 hover:border-accent-600 hover:text-accent-700"
-          >
-            <Camera className="size-4" aria-hidden="true" />
-            @jutaghor
-          </a>
-        </div>
-        <ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {LOOKS.map(({ src, alt }) => (
-            <li key={src} className="group overflow-hidden rounded-card border">
-              <a
-                href={settings.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-flat-inset block outline-offset-2"
-                aria-label={alt}
-              >
-                <MediaImage
-                  src={src}
-                  alt={alt}
-                  className="aspect-square w-full bg-surface-muted"
-                  imgClassName="transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-center text-caption text-muted-c">{t("followUs")}</p>
-      </div>
-    </section>
-  );
+	const title = pick(locale, c.titleBn, c.titleEn) || "লুকবুক";
+
+	return (
+		<section className="border-b" aria-label={title}>
+			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+				<div className="flex items-center justify-between gap-4">
+					<h2 className="text-h3">{title}</h2>
+					<a
+						href={settings.instagramUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="focus-flat inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-body-sm font-medium outline-offset-2 hover:border-accent-600 hover:text-accent-700"
+					>
+						<Camera className="size-4" aria-hidden="true" />
+						Instagram
+					</a>
+				</div>
+				<ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+					{images.map(({ key, altBn, altEn }, i) => (
+						<li key={`${key}-${i}`} className="group overflow-hidden rounded-card border">
+							<a
+								href={settings.instagramUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="focus-flat-inset block outline-offset-2"
+								aria-label={pick(locale, altBn, altEn)}
+							>
+								<MediaImage
+									src={`/api/media/${key}`}
+									alt={pick(locale, altBn, altEn)}
+									className="aspect-square w-full bg-surface-muted"
+									imgClassName="transition-transform duration-300 group-hover:scale-[1.03]"
+								/>
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	);
+}
+
+export function LookbookSkeleton() {
+	return (
+		<section className="border-b" aria-hidden="true">
+			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+				<Skeleton className="h-7 w-32" />
+				<ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+					{Array.from({ length: 4 }).map((_, i) => (
+						<li key={i}>
+							<Skeleton className="aspect-square w-full rounded-card" />
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	);
 }

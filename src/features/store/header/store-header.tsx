@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { useCart } from "@/features/cart/cart-context";
 import { SearchBox } from "./search-sheet";
 import { LanguageSwitcher } from "./language-switcher";
+import type { NavLink } from "../data";
 import type { NavCategoryGroup } from "../nav-types";
 
 export interface HeaderFeatured {
@@ -34,6 +35,8 @@ export interface HeaderFeatured {
 /**
  * Sticky storefront header. Mobile: hamburger → full-height category drawer.
  * Desktop: CSS hover mega-menu with category columns and featured tiles.
+ * Quick links come from nav_items (Navigation module); the logo is an
+ * admin-uploaded R2 image with the typographic glyph as fallback.
  * Flat chrome: 1px borders, tonal surfaces — no shadows anywhere.
  */
 export function StoreHeader({
@@ -41,19 +44,21 @@ export function StoreHeader({
   featured,
   shopNameBn,
   shopNameEn,
+  navLinks,
+  logoKey,
 }: {
   categories: NavCategoryGroup[];
   featured: HeaderFeatured[];
   shopNameBn: string;
   shopNameEn: string;
+  navLinks: NavLink[];
+  logoKey: string | null;
 }) {
   const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const homeActive = pathname === "/" || pathname === "/bn" || pathname === "/en";
 
   return (
     <>
@@ -72,9 +77,18 @@ export function StoreHeader({
             href="/"
             className="focus-flat mr-1 flex items-center gap-2 rounded-pill px-1 py-1 outline-offset-2"
           >
-            <span className="flex size-8 items-center justify-center rounded-md border border-border bg-surface-inset text-sm font-bold text-accent-700">
-              জু
-            </span>
+            {logoKey ? (
+              <MediaImage
+                src={`/api/media/${logoKey}`}
+                alt={locale === "bn" ? shopNameBn : shopNameEn}
+                className="size-8 rounded-md border bg-surface-inset"
+                placeholderGlyph={false}
+              />
+            ) : (
+              <span className="flex size-8 items-center justify-center rounded-md border border-border bg-surface-inset text-sm font-bold text-accent-700">
+                জু
+              </span>
+            )}
             <span className="text-base font-semibold tracking-tight md:text-lg">
               <span lang={locale === "bn" ? "bn" : undefined}>
                 {locale === "bn" ? shopNameBn : shopNameEn}
@@ -149,21 +163,40 @@ export function StoreHeader({
                 </div>
               </div>
             </div>
-            <Link
-              href="/products?sort=newest"
-              className={cn(
-                "flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary",
-                !homeActive && pathname.startsWith("/products") && "bg-secondary",
-              )}
-            >
-              {t("new")}
-            </Link>
-            <Link
-              href="/products?sale=1"
-              className="flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
-            >
-              {t("sale")}
-            </Link>
+            {/* Quick links from the Navigation module (nav_items, header). */}
+            {navLinks.length > 0 ? (
+              navLinks.map((item) => {
+                const base = item.href.split("?")[0] ?? item.href;
+                const active = base !== "/" && pathname.startsWith(base);
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={cn(
+                      "flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary",
+                      active && "bg-secondary",
+                    )}
+                  >
+                    {locale === "bn" ? item.labelBn : item.labelEn}
+                  </Link>
+                );
+              })
+            ) : (
+              <>
+                <Link
+                  href="/products?sort=newest"
+                  className="flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
+                >
+                  {t("new")}
+                </Link>
+                <Link
+                  href="/products?sale=1"
+                  className="flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
+                >
+                  {t("sale")}
+                </Link>
+              </>
+            )}
           </nav>
 
           <div className="flex-1" />
@@ -245,6 +278,16 @@ export function StoreHeader({
               ))}
             </ul>
             <div className="mt-4 border-t pt-4">
+              {navLinks.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+                >
+                  {locale === "bn" ? item.labelBn : item.labelEn}
+                </Link>
+              ))}
               <Link
                 href="/products?sale=1"
                 onClick={() => setMenuOpen(false)}

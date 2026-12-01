@@ -19,6 +19,8 @@ export const PERMISSIONS = [
   "stock:manage",
   "settings:read",
   "settings:manage",
+  "content:read",
+  "content:manage",
   "staff:read",
   "staff:manage",
   "audit:read",
@@ -28,7 +30,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 /**
  * owner   — everything (including settings, staff, audit log)
- * manager — products, orders, customers, coupons (+stock); NO staff/settings
+ * manager — products, orders, customers, coupons (+stock) and content
+ *           (homepage builder, pages, navigation); NO staff/settings
  * staff   — orders and stock view/update only
  */
 export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[] | "*"> = {
@@ -44,6 +47,8 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[] | "*"> = 
     "coupons:manage",
     "stock:read",
     "stock:manage",
+    "content:read",
+    "content:manage",
   ],
   staff: ["orders:read", "orders:manage", "stock:read", "stock:manage"],
 };

@@ -48,3 +48,36 @@ export async function kvMemo<T>(
   }
   return value;
 }
+
+/**
+ * Purge memoized data keys. Every admin content mutation calls this (via
+ * src/lib/cache/revalidate.ts) so storefront pages reflect the change on
+ * the very next request — no rebuild, no redeploy. Returns the number of
+ * keys deleted; failures are non-fatal (TTL is the backstop).
+ */
+export async function purgeMemo(): Promise<number> {
+  let kv: KVNamespace | null = null;
+  try {
+    const { env } = await getCloudflareContext();
+    kv = env.NEXT_INC_CACHE_KV ?? null;
+  } catch {
+    return 0;
+  }
+  if (!kv) return 0;
+
+  let deleted = 0;
+  try {
+    let cursor: string | undefined;
+    do {
+      const page = await kv.list({ prefix: PREFIX, cursor });
+      for (const key of page.keys) {
+        await kv.delete(key.name);
+        deleted += 1;
+      }
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+  } catch {
+    /* list/delete failure — TTL backstop applies */
+  }
+  return deleted;
+}

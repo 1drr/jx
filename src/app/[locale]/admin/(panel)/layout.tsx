@@ -1,10 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
-import {
-  getAdminSession,
-  ADMIN_COOKIE,
-} from "@/lib/auth/session";
-import { type AdminRole } from "@/lib/auth/permissions";
+import { getAdminSession, ADMIN_COOKIE } from "@/lib/auth/session";
+import { can, type AdminRole } from "@/lib/auth/permissions";
 import { logoutAdminAction, logoutEverywhereAdminAction } from "@/lib/auth/admin-actions";
 import type { Locale } from "@/i18n/routing";
 
@@ -69,6 +66,29 @@ export default async function AdminPanelLayout({
           </form>
         </div>
       </header>
+      {/* Module navigation — permission-filtered server-side. */}
+      <nav aria-label="admin modules" className="mt-6 flex flex-wrap gap-2">
+        {[
+          { href: "/admin", label: bn ? "ড্যাশবোর্ড" : "Dashboard", show: true },
+          { href: "/admin/products", label: bn ? "প্রোডাক্ট" : "Products", show: can(session, "products:read") },
+          { href: "/admin/homepage", label: bn ? "হোমপেজ বিল্ডার" : "Homepage", show: can(session, "content:read") },
+          { href: "/admin/pages", label: bn ? "পেজ" : "Pages", show: can(session, "content:read") },
+          { href: "/admin/navigation", label: bn ? "নেভিগেশন" : "Navigation", show: can(session, "content:read") },
+          { href: "/admin/settings", label: bn ? "সেটিংস ও থিম" : "Settings & Theme", show: can(session, "settings:read") },
+          { href: "/admin/health", label: bn ? "হেলথ" : "Health", show: can(session, "settings:read") },
+          { href: "/admin/audit", label: bn ? "অডিট লগ" : "Audit log", show: can(session, "audit:read") },
+        ]
+          .filter((item) => item.show)
+          .map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
+            >
+              {item.label}
+            </a>
+          ))}
+      </nav>
       <main className="mt-8">{children}</main>
       {/* Cookie name surfaced for debugging; not a security boundary. */}
       <p className="sr-only">{ADMIN_COOKIE}</p>

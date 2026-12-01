@@ -70,3 +70,5 @@ preview.log
 .open-next/
 test-results/
 playwright-report/
+scripts/probe-click.mjs
+core

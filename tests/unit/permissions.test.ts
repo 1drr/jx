@@ -27,6 +27,8 @@ const EXPECTED: Record<AdminRole, { allow: readonly string[]; deny: readonly str
       "coupons:manage",
       "stock:read",
       "stock:manage",
+      "content:read",
+      "content:manage",
     ],
     deny: ["settings:read", "settings:manage", "staff:read", "staff:manage", "audit:read"],
   },

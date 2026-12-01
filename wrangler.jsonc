@@ -18,7 +18,7 @@
   // outside production). Site key is exposed to the client via the server.
   "vars": {
     "APP_ENV": "development",
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGbnT_h6zSlbtHNY",
     "TURNSTILE_SECRET_KEY": ""
   },
 
@@ -33,6 +33,12 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "shoe-store" }
   ],
 
+  // DO queue for time-based ISR revalidation (OpenNext doQueue)
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+
   // ── Bindings ────────────────────────────────────────────────────────────
   "d1_databases": [
     {
@@ -40,11 +46,21 @@
       "database_name": "shoe-store-db",
       "database_id": "REPLACE_WITH_D1_DATABASE_ID",
       "migrations_dir": "drizzle/migrations"
+    },
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "shoe-store-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
     }
   ],
   "r2_buckets": [
     {
       "binding": "MEDIA",
+      "bucket_name": "shoe-store-media",
+      "preview_bucket_name": "shoe-store-media"
+    },
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "shoe-store-media",
       "preview_bucket_name": "shoe-store-media"
     }
@@ -71,7 +87,7 @@
       "name": "shoe-store-preview",
       "vars": {
         "APP_ENV": "preview",
-        "TURNSTILE_SITE_KEY": "",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGbnT_h6zSlbtHNY",
         "TURNSTILE_SECRET_KEY": ""
       },
       "d1_databases": [
@@ -103,9 +119,9 @@
       ],
       "vars": {
         "APP_ENV": "production",
-        // Site key is public; the secret is a Worker secret (wrangler secret put).
-        "TURNSTILE_SITE_KEY": "__GEN__",
-        "TURNSTILE_SECRET_KEY": ""
+        // Site key is public; the secret is a Worker secret (wrangler secret put),
+        // deliberately NOT a var — a var and a secret can't share a binding name.
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGbnT_h6zSlbtHNY"
       },
       "d1_databases": [
         {
@@ -113,6 +129,11 @@
           "database_name": "shoe-store-db-production",
           "database_id": "92b724b9-5bf5-496f-91f0-4f0e6d99e4ca",
           "migrations_dir": "drizzle/migrations"
+        },
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_name": "shoe-store-db-production",
+          "database_id": "92b724b9-5bf5-496f-91f0-4f0e6d99e4ca"
         }
       ],
       "r2_buckets": [
@@ -120,12 +141,24 @@
           "binding": "MEDIA",
           "bucket_name": "shoe-store-media-production",
           "preview_bucket_name": "shoe-store-media-production"
+        },
+        {
+          "binding": "NEXT_INC_CACHE_R2_BUCKET",
+          "bucket_name": "shoe-store-media-production",
+          "preview_bucket_name": "shoe-store-media-production"
         }
       ],
       "kv_namespaces": [
         { "binding": "NEXT_INC_CACHE_KV", "id": "977431ec4f8d44bdbad47ccf83ef380d" },
         { "binding": "SESSIONS", "id": "795d37a8a3ea4975963b906af55ccbc9" }
-      ]
+      ],
+      "services": [
+        { "binding": "WORKER_SELF_REFERENCE", "service": "shoe-store-production" }
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }]
     }
   }
 }

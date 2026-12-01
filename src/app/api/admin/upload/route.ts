@@ -22,7 +22,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const session = await getAdminSession();
-  if (!session || !can(session, "products:manage")) {
+  if (!session || !(can(session, "products:manage") || can(session, "content:manage"))) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 

@@ -570,6 +570,181 @@ stmts.push(
   `INSERT INTO audit_logs (id, actor_id, action, entity, entity_id, diff_json, created_at) VALUES (${q(ulid())}, null, 'coupon.created', 'coupon', 'EID500', ${q('{"value":[null,50000]}')}, ${daysAgoSec(30)});`,
 );
 
+/* ───────────────── zero-deploy content platform ───────────────── */
+
+// Homepage sections (Homepage Builder) — idempotent via seed_key.
+const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown> }[] = [
+  {
+    key: "hero",
+    type: "hero",
+    config: { imageKey: "content/hero-1200.webp" },
+  },
+  {
+    key: "value-props",
+    type: "value_props",
+    config: {
+      items: [
+        { icon: "cod", labelBn: "ক্যাশ অন ডেলিভারি", labelEn: "Cash on Delivery", hintBn: "পণ্য হাতে পেয়ে পেমেন্ট", hintEn: "Pay when it arrives" },
+        { icon: "exchange", labelBn: "সহজ এক্সচেঞ্জ", labelEn: "Easy exchange", hintBn: "৭ দিনের এক্সচেঞ্জ", hintEn: "7-day exchange" },
+        { icon: "truck", labelBn: "দ্রুত ডেলিভারি", labelEn: "Fast delivery", hintBn: "সারাদেশে ২৪–৭২ ঘণ্টা", hintEn: "24–72h nationwide" },
+      ],
+    },
+  },
+  { key: "category-tiles", type: "category_tiles", config: {} },
+  {
+    key: "new-arrivals",
+    type: "product_carousel",
+    config: { eyebrowBn: "নতুন", eyebrowEn: "New", titleBn: "নতুন আগমন", titleEn: "New arrivals", source: "newest", layout: "carousel", limit: 8 },
+  },
+  {
+    key: "banner-eid",
+    type: "banner",
+    config: {
+      titleBn: "ঈদ কালেকশন ২০২৬", titleEn: "Eid Collection 2026",
+      bodyBn: "প্রিমিয়াম ফরমাল ও স্নিকার্স — আপনার পছন্দের রঙে।", bodyEn: "Premium formal & sneakers — in your color.",
+      ctaLabelBn: "কালেকশন দেখুন", ctaLabelEn: "Shop the collection",
+      href: "/products?category=formal", imageKey: "content/look2.webp",
+    },
+  },
+  {
+    key: "best-sellers",
+    type: "product_carousel",
+    config: { eyebrowBn: "জনপ্রিয়", eyebrowEn: "Popular", titleBn: "বেস্ট সেলার", titleEn: "Best sellers", source: "featured", layout: "grid", limit: 8 },
+  },
+  { key: "brand-strip", type: "brand_strip", config: {} },
+  {
+    key: "testimonials",
+    type: "testimonials",
+    config: {
+      titleBn: "কাস্টমার রিভিউ", titleEn: "Customer reviews",
+      items: [
+        { authorBn: "তানজিল আহমেদ", authorEn: "Tanzil Ahmed", cityBn: "ঢাকা", cityEn: "Dhaka", textBn: "জুতার কোয়ালিটি দুর্দান্ত, ডেলিভারিও দ্রুত ছিল।", textEn: "Excellent quality and quick delivery.", rating: 5 },
+        { authorBn: "নুসরাত জাহান", authorEn: "Nusrat Jahan", cityBn: "চট্টগ্রাম", cityEn: "Chattogram", textBn: "সাইজ পারফেক্ট ছিল, ধন্যবাদ!", textEn: "Perfect fit, thank you!", rating: 5 },
+        { authorBn: "রাফি হাসান", authorEn: "Rafi Hassan", cityBn: "সিলেট", cityEn: "Sylhet", textBn: "ভালো লাগল, এক্সচেঞ্জও সহজ ছিল।", textEn: "Liked it; exchange was easy too.", rating: 4 },
+      ],
+    },
+  },
+  { key: "shop-by-size", type: "shop_by_size", config: {} },
+  {
+    key: "lookbook",
+    type: "lookbook",
+    config: {
+      titleBn: "লুকবুক", titleEn: "Lookbook",
+      images: [
+        { key: "content/look1.webp", altBn: "রাস্তার স্টাইল", altEn: "Street style" },
+        { key: "content/look2.webp", altBn: "সাদা স্নিকার্স", altEn: "White sneakers" },
+        { key: "content/look3.webp", altBn: "লেদার কারুকাজ", altEn: "Leather craftsmanship" },
+        { key: "content/look4.webp", altBn: "জুতার কালেকশন", altEn: "Shoe collection flat lay" },
+      ],
+    },
+  },
+  {
+    key: "rich-text-about",
+    type: "rich_text",
+    config: {
+      titleBn: "জুতা ঘর সম্পর্কে", titleEn: "About Juta Ghor",
+      bodyHtmlBn: "<p>জুতা ঘর — বাংলাদেশের প্রিমিয়াম জুতার অনলাইন শপ। আমরা ক্যাশ অন ডেলিভারি, bKash ও Nagad-এ পেমেন্ট নিই এবং সারাদেশে দ্রুত ডেলিভারি করি।</p>",
+      bodyHtmlEn: "<p>Juta Ghor — a premium footwear shop in Bangladesh. We accept Cash on Delivery, bKash and Nagad, and deliver fast nationwide.</p>",
+    },
+  },
+];
+SECTION_SEEDS.forEach((s, i) => {
+  stmts.push(
+    `INSERT INTO homepage_sections (id, seed_key, type, sort, is_visible, status, config_json, updated_at) VALUES (${q(ulid())}, ${q(s.key)}, ${q(s.type)}, ${i}, 1, 'published', ${q(JSON.stringify(s.config))}, ${daysAgoSec(1)}) ON CONFLICT(seed_key) DO NOTHING;`,
+  );
+});
+
+// Static pages (Pages module) — idempotent via slug.
+const PAGE_SEEDS: {
+  slug: string;
+  titleBn: string;
+  titleEn: string;
+  bodyBn: string;
+  bodyEn: string;
+}[] = [
+  {
+    slug: "about",
+    titleBn: "আমাদের সম্পর্কে",
+    titleEn: "About us",
+    bodyBn:
+      "<p>জুতা ঘর বাংলাদেশের প্রিমিয়াম জুতার অনলাইন শপ। স্নিকার্স, ফরমাল, স্যান্ডেল, বুট আর স্পোর্টস — প্রতিটি জুতায় রঙ ও সাইজ ভ্যারিয়েন্ট, লাইভ স্টক।</p><p>আমরা ক্যাশ অন ডেলিভারি, bKash ও Nagad-এ পেমেন্ট নিই এবং সারাদেশে দ্রুত ডেলিভারি করি। প্রশ্ন থাকলে WhatsApp-এ নক করুন।</p>",
+    bodyEn:
+      "<p>Juta Ghor is a premium footwear shop in Bangladesh — sneakers, formal, sandals, boots and sports, each with color and size variants and live stock.</p><p>We accept Cash on Delivery, bKash and Nagad, and deliver fast nationwide. Questions? Knock us on WhatsApp.</p>",
+  },
+  {
+    slug: "shipping",
+    titleBn: "শিপিং ও ডেলিভারি",
+    titleEn: "Shipping & delivery",
+    bodyBn:
+      "<p>ঢাকার ভেতরে ২৪–৪৮ ঘণ্টা, ঢাকার বাইরে ৪৮–৭২ ঘণ্টায় ডেলিভারি। নির্দিষ্ট অর্ডার মূল্যের উপরে ডেলিভারি ফ্রি — বর্তমান থ্রেশহোল্ড চেকআউটে দেখানো হয়।</p><p>সব পার্সেল কুরিয়ারে ফোন-ভেরিফিকেশন সহ পাঠানো হয়।</p>",
+    bodyEn:
+      "<p>Dhaka city: 24–48 hours; outside Dhaka: 48–72 hours. Delivery is free above the current threshold, shown at checkout.</p><p>All parcels ship with courier phone verification.</p>",
+  },
+  {
+    slug: "returns",
+    titleBn: "রিটার্ন ও এক্সচেঞ্জ",
+    titleEn: "Returns & exchange",
+    bodyBn:
+      "<p>পণ্য হাতে পাওয়ার ৭ দিনের মধ্যে সাইজ বা রঙ বদলে এক্সচেঞ্জ করা যায় — জুতা অব্যবহৃত ও বক্সসহ থাকলে।</p><p>উৎপাদন ত্রুটি হলে সম্পূর্ণ রিটার্ন বা বদলি করা হয়, কোনো অতিরিক্ত খরচ ছাড়াই।</p>",
+    bodyEn:
+      "<p>Exchange size or color within 7 days of delivery, provided the shoes are unused and in their box.</p><p>Manufacturing defects are fully replaced or returned at no extra cost.</p>",
+  },
+  {
+    slug: "privacy",
+    titleBn: "প্রাইভেসি পলিসি",
+    titleEn: "Privacy policy",
+    bodyBn:
+      "<p>আমরা শুধুমাত্র অর্ডার প্রসেস করতে প্রয়োজনীয় তথ্য (নাম, ফোন, ঠিকানা) সংগ্রহ করি এবং তৃতীয় পক্ষের সাথে শেয়ার করি না — শুধু ডেলিভারি কুরিয়ারের সাথে।</p><p>পেমেন্ট তথ্য আমাদের সার্ভারে জমা থাকে না।</p>",
+    bodyEn:
+      "<p>We collect only what an order needs (name, phone, address) and never sell or share it beyond the delivery courier.</p><p>Payment details are never stored on our servers.</p>",
+  },
+  {
+    slug: "terms",
+    titleBn: "শর্তাবলী",
+    titleEn: "Terms of service",
+    bodyBn:
+      "<p>অর্ডার করলে আপনি এই শর্তগুলো মানছেন: দাম ও স্টক যেকোনো সময় পরিবর্তন হতে পারে; ফোন-ভেরিফিকেশনে সাড়া না মিললে অর্ডার বাতিল হতে পারে।</p><p>বিরোধ হলে ফোন/WhatsApp-এ যোগাযোগ করুন — আমরা সবসময় সমাধানে রাজি।</p>",
+    bodyEn:
+      "<p>By ordering you accept: prices and stock can change at any time; orders may be cancelled if phone verification fails.</p><p>For disputes, reach us by phone or WhatsApp — we always aim to resolve.</p>",
+  },
+];
+for (const page of PAGE_SEEDS) {
+  stmts.push(
+    `INSERT INTO content_pages (id, slug, status, title_bn, title_en, body_html_bn, body_html_en, published_at, updated_at) VALUES (${q(ulid())}, ${q(page.slug)}, 'published', ${q(page.titleBn)}, ${q(page.titleEn)}, ${q(page.bodyBn)}, ${q(page.bodyEn)}, ${daysAgoSec(1)}, ${daysAgoSec(1)}) ON CONFLICT(slug) DO NOTHING;`,
+  );
+}
+
+// Navigation (Navigation module) — idempotent via seed_key.
+const NAV_SEEDS: { key: string; location: "header" | "footer"; labelBn: string; labelEn: string; href: string }[] = [
+  { key: "header-new", location: "header", labelBn: "নতুন আগমন", labelEn: "New arrivals", href: "/products?sort=newest" },
+  { key: "header-sale", location: "header", labelBn: "সেল", labelEn: "Sale", href: "/products?sale=1" },
+  { key: "header-about", location: "header", labelBn: "আমাদের সম্পর্কে", labelEn: "About us", href: "/p/about" },
+  { key: "footer-about", location: "footer", labelBn: "আমাদের সম্পর্কে", labelEn: "About us", href: "/p/about" },
+  { key: "footer-shipping", location: "footer", labelBn: "শিপিং ও ডেলিভারি", labelEn: "Shipping & delivery", href: "/p/shipping" },
+  { key: "footer-returns", location: "footer", labelBn: "রিটার্ন ও এক্সচেঞ্জ", labelEn: "Returns & exchange", href: "/p/returns" },
+  { key: "footer-privacy", location: "footer", labelBn: "প্রাইভেসি পলিসি", labelEn: "Privacy policy", href: "/p/privacy" },
+  { key: "footer-terms", location: "footer", labelBn: "শর্তাবলী", labelEn: "Terms of service", href: "/p/terms" },
+];
+NAV_SEEDS.forEach((item, i) => {
+  stmts.push(
+    `INSERT INTO nav_items (id, seed_key, location, label_bn, label_en, href, sort, is_visible, updated_at) VALUES (${q(ulid())}, ${q(item.key)}, ${q(item.location)}, ${q(item.labelBn)}, ${q(item.labelEn)}, ${q(item.href)}, ${i}, 1, ${daysAgoSec(1)}) ON CONFLICT(seed_key) DO NOTHING;`,
+  );
+});
+
+// Theme defaults + ops metadata (OR REPLACE keeps this idempotent).
+const THEME_SETTINGS: [string, string][] = [
+  ["theme_accent_hex", "#b3641c"],
+  ["theme_radius", "soft"],
+  ["theme_font", "hind-siliguri"],
+  ["logo_media_key", ""],
+  ["favicon_media_key", ""],
+];
+for (const [key, value] of THEME_SETTINGS) {
+  stmts.push(
+    `INSERT INTO settings (key, value, updated_at) VALUES (${q(key)}, ${q(value)}, ${daysAgoSec(1)}) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at;`,
+  );
+}
+
 /* ─────────────────────────── run ─────────────────────────── */
 
 async function main() {

@@ -747,3 +747,113 @@ export type AdminUser = typeof adminUsers.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type Setting = typeof settings.$inferSelect;
 export type InventoryMovement = typeof inventoryMovements.$inferSelect;
+
+/* ── zero-deploy content platform ────────────────────────────────────── */
+
+/**
+ * Homepage Builder row. `configJson` is the PUBLISHED config the storefront
+ * renders; `draftConfigJson` holds pending edits until "Publish" copies it
+ * over (snapshotting the previous published config into content_versions).
+ * The section registry (src/features/home/sections/registry.tsx) maps `type`
+ * to a component; config shapes are declared there per type.
+ */
+export const homepageSections = sqliteTable(
+	"homepage_sections",
+	{
+		id: text("id").primaryKey().$defaultFn(id),
+		/** Stable key for idempotent seeding; null for owner-created rows. */
+		seedKey: text("seed_key").unique(),
+		type: text("type").notNull(),
+		sort: integer("sort").notNull().default(0),
+		isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),
+		status: text("status", { enum: ["draft", "published"] })
+			.notNull()
+			.default("draft"),
+		configJson: text("config_json").notNull().default("{}"),
+		draftConfigJson: text("draft_config_json"),
+		scheduleStart: integer("schedule_start", { mode: "timestamp" }),
+		scheduleEnd: integer("schedule_end", { mode: "timestamp" }),
+		updatedBy: text("updated_by"),
+		updatedAt: integer("updated_at", { mode: "timestamp" })
+			.notNull()
+			.$defaultFn(now),
+	},
+	(t) => [
+		index("homepage_sections_sort_idx").on(t.sort),
+		index("homepage_sections_status_idx").on(t.status, t.isVisible),
+	],
+);
+
+/**
+ * Admin-authored static page (About, Privacy, Returns, Terms, …). Published
+ * fields are live; `draftJson` (same shape, nullable) holds pending edits.
+ * Body HTML is sanitized at save time (src/lib/security/sanitize.ts).
+ */
+export const contentPages = sqliteTable(
+	"content_pages",
+	{
+		id: text("id").primaryKey().$defaultFn(id),
+		slug: text("slug").notNull().unique(),
+		status: text("status", { enum: ["draft", "published"] })
+			.notNull()
+			.default("draft"),
+		titleBn: text("title_bn").notNull(),
+		titleEn: text("title_en").notNull(),
+		bodyHtmlBn: text("body_html_bn").notNull().default(""),
+		bodyHtmlEn: text("body_html_en").notNull().default(""),
+		seoTitleBn: text("seo_title_bn"),
+		seoTitleEn: text("seo_title_en"),
+		seoDescriptionBn: text("seo_description_bn"),
+		seoDescriptionEn: text("seo_description_en"),
+		draftJson: text("draft_json"),
+		publishedAt: integer("published_at", { mode: "timestamp" }),
+		updatedBy: text("updated_by"),
+		updatedAt: integer("updated_at", { mode: "timestamp" })
+			.notNull()
+			.$defaultFn(now),
+	},
+	(t) => [index("content_pages_status_idx").on(t.status)],
+);
+
+/** Header/footer navigation entry (Navigation module). */
+export const navItems = sqliteTable(
+	"nav_items",
+	{
+		id: text("id").primaryKey().$defaultFn(id),
+		seedKey: text("seed_key").unique(),
+		location: text("location", { enum: ["header", "footer"] }).notNull(),
+		labelBn: text("label_bn").notNull(),
+		labelEn: text("label_en").notNull(),
+		href: text("href").notNull(),
+		sort: integer("sort").notNull().default(0),
+		isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),
+		updatedAt: integer("updated_at", { mode: "timestamp" })
+			.notNull()
+			.$defaultFn(now),
+	},
+	(t) => [index("nav_items_location_idx").on(t.location, t.sort)],
+);
+
+/** Publish-time snapshot of a home section or page (one-click rollback). */
+export const contentVersions = sqliteTable(
+	"content_versions",
+	{
+		id: text("id").primaryKey().$defaultFn(id),
+		entity: text("entity", { enum: ["home_section", "page"] }).notNull(),
+		entityId: text("entity_id").notNull(),
+		snapshotJson: text("snapshot_json").notNull(),
+		createdBy: text("created_by"),
+		createdAt: integer("created_at", { mode: "timestamp" })
+			.notNull()
+			.$defaultFn(now),
+	},
+	(t) => [index("content_versions_entity_idx").on(t.entity, t.entityId)],
+);
+
+export type HomepageSection = typeof homepageSections.$inferSelect;
+export type NewHomepageSection = typeof homepageSections.$inferInsert;
+export type ContentPage = typeof contentPages.$inferSelect;
+export type NewContentPage = typeof contentPages.$inferInsert;
+export type NavItem = typeof navItems.$inferSelect;
+export type NewNavItem = typeof navItems.$inferInsert;
+export type ContentVersion = typeof contentVersions.$inferSelect;

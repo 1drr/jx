@@ -1,10 +1,37 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { listActiveProducts } from "@/features/catalog/queries";
+import { Suspense } from "react";
+import { setRequestLocale } from "next-intl/server";
+import { Hero, HeroSkeleton } from "@/features/home/sections/hero";
 import {
-  ProductGrid,
-  ProductGridSkeleton,
-} from "@/features/catalog/components/product-grid";
+  CategoryTiles,
+  CategoryTilesSkeleton,
+} from "@/features/home/sections/category-tiles";
+import {
+  NewArrivals,
+  NewArrivalsSkeleton,
+} from "@/features/home/sections/new-arrivals";
+import {
+  BrandStrip,
+  BrandStripSkeleton,
+} from "@/features/home/sections/brand-strip";
+import {
+  BestSellers,
+  BestSellersSkeleton,
+} from "@/features/home/sections/best-sellers";
+import { ValueProps } from "@/features/home/sections/value-props";
+import { ShopBySize } from "@/features/home/sections/shop-by-size";
+import { Testimonials } from "@/features/home/sections/testimonials";
+import { Lookbook } from "@/features/home/sections/lookbook";
 import type { Locale } from "@/i18n/routing";
+
+/**
+ * Home — rendered dynamically (the storefront shell reads D1-backed
+ * settings/catalog on every segment) with all data memoized in KV
+ * (src/lib/cache/kv-memo.ts, 5-min TTL): the first request computes and
+ * caches, later requests serve memoized data instantly. Build-time
+ * prerendering is disabled on purpose — the adapter's SSG fallback spawns
+ * a miniflare per prerendered page and leaks it (OOM on small boxes).
+ */
+export const dynamic = "force-dynamic";
 
 export default async function StoreHomePage({
   params,
@@ -13,40 +40,28 @@ export default async function StoreHomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("home");
-
-  // Query first; rendering errors belong to the error boundary, not try/catch.
-  let products: Awaited<ReturnType<typeof listActiveProducts>> | null = null;
-  try {
-    products = await listActiveProducts();
-  } catch {
-    products = null;
-  }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10">
-      <section className="border-b pb-10">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          {t("title")}
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          {t("subtitle")}
-        </p>
-      </section>
-      <section className="mt-10">
-        <h2 className="mb-6 text-lg font-semibold text-muted-foreground">
-          {t("productsFromD1")}
-        </h2>
-        {products === null ? (
-          <p className="rounded-card border border-destructive/40 p-6 text-destructive">
-            {t("dbError")}
-          </p>
-        ) : products.length > 0 ? (
-          <ProductGrid products={products} />
-        ) : (
-          <ProductGridSkeleton />
-        )}
-      </section>
+    <div className="pb-6">
+      <Suspense fallback={<HeroSkeleton />}>
+        <Hero />
+      </Suspense>
+      <Suspense fallback={<CategoryTilesSkeleton />}>
+        <CategoryTiles />
+      </Suspense>
+      <Suspense fallback={<NewArrivalsSkeleton />}>
+        <NewArrivals />
+      </Suspense>
+      <Suspense fallback={<BrandStripSkeleton />}>
+        <BrandStrip />
+      </Suspense>
+      <Suspense fallback={<BestSellersSkeleton />}>
+        <BestSellers />
+      </Suspense>
+      <ValueProps />
+      <ShopBySize />
+      <Testimonials />
+      <Lookbook />
     </div>
   );
 }

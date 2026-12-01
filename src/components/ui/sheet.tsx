@@ -29,7 +29,7 @@ SheetOverlay.displayName = "SheetOverlay";
 const SheetContent = forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
-    side?: "bottom" | "right" | "left";
+    side?: "bottom" | "right" | "left" | "adaptive";
   }
 >(({ className, children, side = "bottom", ...props }, ref) => (
   <SheetPortal>
@@ -44,14 +44,21 @@ const SheetContent = forwardRef<
           "inset-y-0 right-0 h-full w-[min(24rem,90vw)] rounded-t-none border-l",
         side === "left" &&
           "inset-y-0 left-0 h-full w-[min(24rem,90vw)] rounded-t-none border-r",
+        // Adaptive: bottom sheet by default (mobile), right drawer ≥ sm.
+        // Radix animates from CSS custom props — reset them per breakpoint.
+        side === "adaptive" &&
+          "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-lg pb-[env(safe-area-inset-bottom)] data-[state=open]:sm:inset-x-auto data-[state=closed]:sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:h-full sm:max-h-none sm:w-[min(26rem,90vw)] sm:rounded-t-none sm:rounded-l-lg sm:border-l sm:pb-0",
         className,
       )}
       {...props}
     >
-      {side === "bottom" && (
+      {(side === "bottom" || side === "adaptive") && (
         <div
           aria-hidden="true"
-          className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-pill border border-border-strong bg-surface-muted"
+          className={cn(
+            "mx-auto mt-2 h-1 w-10 shrink-0 rounded-pill border border-border-strong bg-surface-muted",
+            side === "adaptive" && "sm:hidden",
+          )}
         />
       )}
       {children}

@@ -15,7 +15,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-// Exposes Cloudflare bindings in `next dev` (local D1/R2/KV via miniflare)
-initOpenNextCloudflareForDev();
+// Exposes Cloudflare bindings in `next dev` (local D1/R2/KV via miniflare).
+// Deliberately skipped during `next build`: Next evaluates this config in
+// many compile-worker processes and each init would spawn a miniflare
+// workerd (~120MB) that is never reaped — 27 of them OOM a 4GB box before
+// static generation even starts. Pages prerendering at build still get
+// bindings through the adapter's SSG fallback (one proxy per render worker).
+if (process.env.NEXT_PHASE === "phase-development-build") {
+  initOpenNextCloudflareForDev();
+}
 
 export default withNextIntl(nextConfig);

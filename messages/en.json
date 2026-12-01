@@ -12,6 +12,76 @@
     "themeToggleLabel": "Toggle theme",
     "skipToContent": "Skip to content for screen readers"
   },
+  "announcement": {
+    "freeDelivery": "Free delivery on orders over {amount}"
+  },
+  "nav": {
+    "openMenu": "Open menu",
+    "storeNav": "Store navigation",
+    "shop": "Shop",
+    "new": "New",
+    "sale": "Sale",
+    "featured": "Featured",
+    "browse": "Browse categories",
+    "home": "Home",
+    "account": "Account",
+    "cart": "Cart",
+    "searchLabel": "Search"
+  },
+  "search": {
+    "title": "Search",
+    "open": "Search products",
+    "placeholder": "Search shoes, brands, colors…",
+    "cancel": "Cancel",
+    "popular": "Popular searches",
+    "resultsTitle": "Results for “{query}”",
+    "resultCount": "{count, plural, one {# product found} other {# products found}}",
+    "hint": "Search by shoe name, brand, color or occasion — in Bangla or English.",
+    "noResults": "No products matched",
+    "noResultsBody": "Try a shorter term, a brand name, or browse the categories below."
+  },
+  "productCard": {
+    "colors": "Available colors",
+    "chooseSize": "Choose size"
+  },
+  "cart": {
+    "title": "Your cart",
+    "subtitle": "Items stay on this device until the checkout milestone lands.",
+    "emptyTitle": "Your cart is empty",
+    "emptyBody": "Add a pair you like — pick a size straight from any product card.",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "checkout": "Checkout",
+    "checkoutHint": "Checkout goes live with the cart & orders milestone.",
+    "chooseSize": "Choose size",
+    "loading": "Loading sizes…",
+    "noVariants": "No variants available for this product.",
+    "addToCart": "Add to cart"
+  },
+  "footer": {
+    "about": "About Juta Ghor",
+    "aboutBody": "Color and size for every model, live stock, cash on delivery nationwide.",
+    "policies": "Policies",
+    "policy": {
+      "shipping": "Shipping policy",
+      "returns": "Returns & exchange",
+      "privacy": "Privacy policy",
+      "terms": "Terms of service"
+    },
+    "contact": "Contact",
+    "newsletter": {
+      "label": "Newsletter",
+      "body": "New arrivals and honest deals — one email a week, no spam.",
+      "placeholder": "you@example.com",
+      "cta": "Subscribe",
+      "subscribed": "Subscribed! Watch your inbox for new arrivals.",
+      "invalidEmail": "Please enter a valid email address.",
+      "hint": "By subscribing you agree to our privacy policy."
+    },
+    "payments": "We accept",
+    "rights": "All rights reserved.",
+    "madeIn": "Made for Bangladesh"
+  },
   "home": {
     "title": "Welcome to Juta Ghor",
     "subtitle": "Pick color and size on every model, see stock live, order from home.",
@@ -24,7 +94,128 @@
     "outOfStock": "Out of stock",
     "inStockCount": "{count, plural, one {# pair in stock} other {# pairs in stock}}",
     "viewProduct": "View",
-    "footerNote": "Cash on Delivery and bKash/Nagad payments supported"
+    "footerNote": "Cash on Delivery and bKash/Nagad payments supported",
+    "hero": {
+      "eyebrow": "New season · new arrivals",
+      "title": "Walk comfortable, walk proud",
+      "subtitle": "Every model comes in every color and size you saw in the shop — with live stock and cash on delivery across Bangladesh.",
+      "shopNow": "Shop now",
+      "newArrivals": "See new arrivals",
+      "imageAlt": "Colorful sneaker collection on a studio background"
+    },
+    "categories": {
+      "title": "Shop by category",
+      "viewAll": "View all"
+    },
+    "newArrivals": {
+      "eyebrow": "Just landed",
+      "title": "New arrivals",
+      "viewAll": "View all",
+      "prev": "Previous products",
+      "next": "Next products"
+    },
+    "brands": {
+      "title": "Brands we carry"
+    },
+    "bestSellers": {
+      "eyebrow": "Customer favorites",
+      "title": "Best sellers",
+      "viewAll": "View all"
+    },
+    "valueProps": {
+      "label": "Why shop with us",
+      "cod": "Cash on delivery",
+      "codHint": "Pay when the pair reaches your door",
+      "exchange": "Easy exchange",
+      "exchangeHint": "Size didn't fit? Exchange within 7 days",
+      "delivery": "Fast delivery",
+      "deliveryHint": "Dhaka in 24–48h, nationwide in 2–4 days"
+    },
+    "shopBySize": {
+      "title": "Shop by size (UK)",
+      "subtitle": "Only pairs with your size in stock — pick and go.",
+      "sizeLabel": "UK {size}"
+    },
+    "testimonials": {
+      "title": "What our customers say",
+      "ratingLabel": "Rated {rating} out of 5",
+      "a": {
+        "text": "Ordered the Urban Runner at night, got a call in the morning to confirm the size. Fit was perfect and I paid cash at the door.",
+        "author": "Rashedul Islam",
+        "city": "Dhaka"
+      },
+      "b": {
+        "text": "The Cloud Stride colors look exactly like the photos. Exchange for a half size up was handled in two days.",
+        "author": "Farhana Akter",
+        "city": "Chattogram"
+      },
+      "c": {
+        "text": "Formal derby arrived well boxed with a spare pair of laces. Prices are honest compared to the mall shops.",
+        "author": "Tanvir Hasan",
+        "city": "Sylhet"
+      }
+    },
+    "lookbook": {
+      "title": "Styled by you",
+      "followUs": "Tag @jutaghor to get featured"
+    }
+  },
+  "products": {
+    "title": "All products",
+    "resultCount": "{count, plural, one {# product} other {# products}}",
+    "sortLabel": "Sort products",
+    "sortNewest": "Newest",
+    "sortFeatured": "Featured",
+    "sortPriceAsc": "Price ↑",
+    "sortPriceDesc": "Price ↓",
+    "chipCategory": "Category: {value}",
+    "chipBrand": "Brand: {value}",
+    "chipGender": "{value, select, men {Men} women {Women} kids {Kids} unisex {Unisex} other {}}",
+    "chipSize": "Size UK {value}",
+    "chipSale": "On sale",
+    "emptyTitle": "Nothing matches these filters",
+    "emptyBody": "Remove a filter or two — or browse the full catalog.",
+    "pagination": "Product pages"
+  },
+  "storeError": {
+    "title": "Something went wrong",
+    "body": "This section failed to load — usually a temporary database hiccup. Retrying often fixes it.",
+    "retry": "Try again",
+    "digest": "Error ID"
+  },
+  "policies": {
+    "shipping": {
+      "title": "Shipping policy",
+      "p1": "We deliver everywhere in Bangladesh through our courier partners. Inside Dhaka, orders placed before 4 PM usually arrive within 24–48 hours; outside Dhaka, delivery takes 2–4 days.",
+      "p2": "Delivery is free on orders over {threshold}. Below that, the courier fee shown at checkout applies — typically ৳60–৳130 depending on your district.",
+      "p3": "You will receive a confirmation call before dispatch. If we cannot reach you twice within 48 hours of confirmation, the order is paused and our team follows up by phone or WhatsApp.",
+      "p4": "Cash on delivery is available nationwide. If you prepaid via bKash or Nagad, keep the transaction ID — it speeds up any verification.",
+      "contact": "Questions about a delivery? Call the number in the footer or message us on WhatsApp with your order number."
+    },
+    "returns": {
+      "title": "Returns & exchange",
+      "p1": "Wrong size or changed your mind? Exchange any unworn pair within 7 days of delivery, with the box and all inserts included.",
+      "p2": "Exchanges are free inside Dhaka; outside Dhaka the return courier cost is shared 50/50 with you. If the product arrived damaged or the wrong pair was sent, we cover everything and replace it first.",
+      "p3": "Refunds (instead of exchange) are issued to your bKash/Nagad number within 3 working days after the returned pair reaches our warehouse.",
+      "p4": "Worn pairs, missing packaging, and items from final-clearance sales cannot be exchanged. This does not affect your rights for genuinely defective products — those are replaced free within 30 days.",
+      "contact": "To start an exchange, message us on WhatsApp with your order number and a photo of the pair."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "p1": "We collect only what an order needs: your name, phone number, delivery address, and — if you create an account — your email. Order snapshots stay in our database so we can support you later.",
+      "p2": "We never sell or rent your data. It is shared only with the courier handling your delivery, and with payment verification for bKash/Nagad transactions.",
+      "p3": "Passwords are stored only as salted hashes; card-like data is never stored at all. You can request deletion of your account and order history at any time.",
+      "p4": "Analytics on this site are aggregate and cookie-light. Questions about your data: email us and we answer within 5 working days.",
+      "contact": "Data queries go to the contact email in the footer — mark the subject “Privacy”."
+    },
+    "terms": {
+      "title": "Terms of service",
+      "p1": "By placing an order you make an offer to buy; the contract forms when we confirm by phone call or message. Prices are shown in Bangladeshi Taka and include VAT where applicable.",
+      "p2": "Stock is live per size; if a pair sells out before we dispatch, we offer the nearest alternative or a full refund — your choice.",
+      "p3": "Manual bKash/Nagad payments must reference your order number. Orders without a verifiable transaction ID within 48 hours are released to stock.",
+      "p4": "Abusive returns (repeated worn-pair exchanges) may be declined. These terms follow the Consumer Rights Protection Act of Bangladesh.",
+      "contact": "The law of Bangladesh applies. Disputes are settled amicably first — our WhatsApp is the fastest route."
+    }
   },
   "admin": {
     "title": "Admin Panel",

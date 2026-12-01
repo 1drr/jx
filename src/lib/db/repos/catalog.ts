@@ -63,6 +63,23 @@ const primaryImageSql = sql<string | null>`(
   order by pi.sort_order limit 1
 )`;
 
+/** Second image key (hover-swap target), primary first then sort order. */
+const secondImageSql = sql<string | null>`(
+  select pi.r2_key from product_images pi
+  where pi.product_id = ${products.id}
+  order by pi.is_primary desc, pi.sort_order
+  limit 1 offset 1
+)`;
+
+/** Comma-joined color hex values (up to 6) for the card's color dots. */
+const colorDotsSql = sql<string | null>`(
+  select group_concat(color_hex, ',') from (
+    select po.color_hex from product_options po
+    where po.product_id = ${products.id}
+    order by po.sort_order limit 6
+  )
+)`;
+
 const childCategory = alias(categories, "child_category");
 
 export const productCardColumns = {
@@ -80,6 +97,8 @@ export const productCardColumns = {
   categoryNameBn: childCategory.nameBn,
   categorySlug: childCategory.slug,
   imageKey: primaryImageSql,
+  imageKey2: secondImageSql,
+  colors: colorDotsSql,
   createdAt: products.createdAt,
 };
 
@@ -98,6 +117,9 @@ export type ProductCard = {
   categoryNameBn: string | null;
   categorySlug: string | null;
   imageKey: string | null;
+  imageKey2: string | null;
+  /** Comma-separated color hex values (max 6) or null. */
+  colors: string | null;
   createdAt: Date;
 };
 
@@ -107,6 +129,8 @@ export interface ProductListFilters {
   categorySlug?: string;
   brandSlug?: string;
   gender?: Gender;
+  /** UK size label — only products with an in-stock variant in that size. */
+  size?: string;
   onSaleOnly?: boolean;
   featuredOnly?: boolean;
   sort?: ProductListSort;
@@ -129,6 +153,14 @@ export async function listProducts(
   if (filters.gender) conditions.push(eq(products.gender, filters.gender));
   if (filters.featuredOnly) conditions.push(eq(products.isFeatured, true));
   if (filters.onSaleOnly) conditions.push(gt(products.compareAtPrice, products.basePrice));
+  if (filters.size) {
+    conditions.push(sql`exists (
+      select 1 from product_variants pv
+      where pv.product_id = ${products.id}
+        and pv.size = ${filters.size}
+        and pv.stock_quantity > 0
+    )`);
+  }
 
   const where = conditions.length ? and(...conditions) : undefined;
 

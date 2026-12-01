@@ -141,6 +141,8 @@ const SETTINGS: Record<string, string> = {
   shop_name: "Juta Ghor",
   shop_name_bn: "জুতা ঘর",
   logo_r2_key: "brand/logo.svg",
+  // Announcement bar: custom copy overrides the free-delivery default when set.
+  announcement_enabled: "1",
   contact_phone: "+8801700-000000",
   contact_email: "hello@jutaghor.test",
   facebook_url: "https://facebook.com/jutaghor",

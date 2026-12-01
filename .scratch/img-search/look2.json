@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "lifestyle photo of white sneakers walking on city pavement"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "lifestyle photo of white sneakers walking on city pavement",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b1bebbda21af.jpg",
+      "caption": "",
+      "source": "Real Men Real Style",
+      "original_width": "1536px",
+      "original_height": "1024px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1e8585d9c4e5.png",
+      "caption": "",
+      "source": "Prevention",
+      "original_width": "980px",
+      "original_height": "979px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/88874b0e6eb7.jpg",
+      "caption": "",
+      "source": "The New York Times",
+      "original_width": "2048px",
+      "original_height": "1365px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8ad8a894694e.jpg",
+      "caption": "",
+      "source": "GQ",
+      "original_width": "6000px",
+      "original_height": "3375px"
+    }
+  ]
+}

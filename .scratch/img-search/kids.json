@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "kids colorful sneakers pair product photo studio"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "kids colorful sneakers pair product photo studio",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/78c4456d85e1.png",
+      "caption": "",
+      "source": "Reebok",
+      "original_width": "2400px",
+      "original_height": "1279px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/342ad3a8f537.jpg",
+      "caption": "",
+      "source": "Amazon.com",
+      "original_width": "1083px",
+      "original_height": "900px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ed709b62004f.jpg",
+      "caption": "",
+      "source": "YouTube",
+      "original_width": "1280px",
+      "original_height": "720px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b2bfa3f34bf8.webp",
+      "caption": "",
+      "source": "Muris Brand",
+      "original_width": "1080px",
+      "original_height": "1350px"
+    }
+  ]
+}

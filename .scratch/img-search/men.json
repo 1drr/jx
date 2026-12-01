@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "men's leather casual shoes product photo on studio background"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "men's leather casual shoes product photo on studio background",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c6161e4e5601.jpg",
+      "caption": "",
+      "source": "Grenson",
+      "original_width": "1400px",
+      "original_height": "870px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1e1dfbad761d.jpg",
+      "caption": "",
+      "source": "Massimo Dutti",
+      "original_width": "2000px",
+      "original_height": "3000px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/490dcf48e3e3.jpg",
+      "caption": "",
+      "source": "Shutterstock",
+      "original_width": "1500px",
+      "original_height": "1101px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/be9f22c7a70f.jpg",
+      "caption": "",
+      "source": "Reebok",
+      "original_width": "2000px",
+      "original_height": "2000px"
+    }
+  ]
+}

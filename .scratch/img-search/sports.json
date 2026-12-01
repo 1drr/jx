@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "running shoes dynamic sports product photography studio"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "running shoes dynamic sports product photography studio",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/eab0ee3873e8.png",
+      "caption": "",
+      "source": "Sneaker Freaker",
+      "original_width": "1980px",
+      "original_height": "1320px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f2a1c00f1816.jpg",
+      "caption": "",
+      "source": "Dreamstime",
+      "original_width": "1600px",
+      "original_height": "1690px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/52f2d925c1de.jpg",
+      "caption": "",
+      "source": "Runner's World",
+      "original_width": "980px",
+      "original_height": "980px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/46bf8a82719c.webp",
+      "caption": "",
+      "source": "Campus Shoes",
+      "original_width": "810px",
+      "original_height": "1080px"
+    }
+  ]
+}

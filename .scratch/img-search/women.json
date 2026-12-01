@@ -1,0 +1,40 @@
+🚀 Initializing Z-AI SDK...
+🔎 Searching images: "women's fashion sneakers product photo on studio background"
+✅ Got 4 images
+{
+  "success": true,
+  "query": "women's fashion sneakers product photo on studio background",
+  "count": 4,
+  "ranked": false,
+  "captioned_count": 0,
+  "results": [
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f10bc37b894d.jpg",
+      "caption": "",
+      "source": "Vogue",
+      "original_width": "1600px",
+      "original_height": "2437px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/1e4716ccae4e.png",
+      "caption": "",
+      "source": "Amazon.com",
+      "original_width": "1920px",
+      "original_height": "1080px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/60e1294a201b.jpg",
+      "caption": "",
+      "source": "TeriLyn Adams",
+      "original_width": "1440px",
+      "original_height": "1800px"
+    },
+    {
+      "original_url": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ee6b4e57ea39.jpg",
+      "caption": "",
+      "source": "Shutterstock",
+      "original_width": "1500px",
+      "original_height": "1330px"
+    }
+  ]
+}

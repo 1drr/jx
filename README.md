@@ -42,7 +42,11 @@ npx wrangler kv namespace create SESSIONS    # paste its id into SESSIONS
 
 # 3. Apply schema + seed data to the LOCAL D1:
 npm run db:migrate:local     # wrangler d1 migrations apply DB --local
-npm run db:seed              # 2 products, 6 variants incl. a 0-stock one
+ADMIN_PASSWORD='choose-a-strong-password' npm run db:seed
+# Seeds 3 brands, 6 categories, 12 products (100 variants incl. out/low
+# stock), BD shipping zones, coupons, settings, demo orders, and the owner
+# admin (email admin@jutaghor.test, password from ADMIN_PASSWORD — never
+# hard-coded). Add -- --remote to seed the remote D1.
 
 # 4. Regenerate binding types after editing wrangler.jsonc:
 npm run cf-typegen
@@ -76,7 +80,7 @@ npm run deploy                 # opennextjs-cloudflare build && deploy
 | `build` | next build |
 | `db:generate` | drizzle-kit generate SQL from `src/lib/db/schema.ts` |
 | `db:migrate:local` / `:remote` | apply D1 migrations locally / remotely |
-| `db:seed` | seed local D1 (2 products, 6 variants) |
+| `db:seed` | seed D1 with full demo catalog + owner admin (`ADMIN_PASSWORD` env, `-- --remote` supported) |
 | `cf-typegen` | regenerate `cloudflare-env.d.ts` from wrangler.jsonc |
 | `lint` | ESLint **+ no-shadows check** (fails the build on any shadow/ring) |
 | `typecheck` | `tsc --noEmit` (strict) |
@@ -119,4 +123,6 @@ OpenNext's kvIncrementalCache looks up that exact name (wired in
 
 - `wrangler.jsonc` contains `REPLACE_WITH_*` placeholders for remote resource IDs — filled in the moment you create the resources (steps above).
 - Turnstile keys and admin auth land in later milestones (`SESSIONS` KV is reserved for it).
-- `db:seed` writes to the **local** D1 state only; seeding remote is a later admin-panel feature.
+- `db:seed` targets the **local** D1 by default; `npm run db:seed -- --remote` applies the same SQL to the configured remote database (use with care — it deletes existing rows first). The owner password comes from `ADMIN_PASSWORD` and is stored scrypt-hashed.
+- Schema: 21 tables with ULID text IDs, integer paisa money (1 taka = 100 paisa), unix-second UTC timestamps, CHECK-constrained enums, RESTRICTed FKs on history-carrying tables. FTS5 product search (Bangla + English) and the inventory oversell guard trigger live in migration `0001_fts5_and_inventory_guard.sql`.
+- Repositories: `src/lib/db/repos/*` are the only place raw queries live — checkout decrements stock atomically via `db.batch` with a guarded `UPDATE … WHERE stock_quantity >= qty` plus an `inventory_movements` ledger row, and the `inventory_movements_no_oversell` trigger aborts any batch that would drive stock negative.

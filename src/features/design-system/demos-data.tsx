@@ -34,11 +34,11 @@ interface VariantRow {
 }
 
 const variantRows: VariantRow[] = [
-  { sku: "RUN-BLK-40", product: "Urban Runner", color: "Black", size: "40", price: 4200, stock: 12, status: "active" },
-  { sku: "RUN-BLK-41", product: "Urban Runner", color: "Black", size: "41", price: 4200, stock: 2, status: "active" },
-  { sku: "RUN-WHT-40", product: "Urban Runner", color: "White", size: "40", price: 4200, stock: 0, status: "active" },
-  { sku: "DRB-TAN-42", product: "Classic Derby", color: "Tan", size: "42", price: 5900, stock: 3, status: "draft" },
-  { sku: "DRB-TAN-43", product: "Classic Derby", color: "Tan", size: "43", price: 5900, stock: 7, status: "active" },
+  { sku: "RUN-BLK-40", product: "Urban Runner", color: "Black", size: "40", price: 420000, stock: 12, status: "active" },
+  { sku: "RUN-BLK-41", product: "Urban Runner", color: "Black", size: "41", price: 420000, stock: 2, status: "active" },
+  { sku: "RUN-WHT-40", product: "Urban Runner", color: "White", size: "40", price: 420000, stock: 0, status: "active" },
+  { sku: "DRB-TAN-42", product: "Classic Derby", color: "Tan", size: "42", price: 590000, stock: 3, status: "draft" },
+  { sku: "DRB-TAN-43", product: "Classic Derby", color: "Tan", size: "43", price: 590000, stock: 7, status: "active" },
 ];
 
 export function TableDemo() {
@@ -150,14 +150,14 @@ export function CommerceDemo() {
   return (
     <div className="flex flex-col gap-6">
       <ExampleRow label="Price — plain">
-        <Price price={4200} />
-        <Price price={4200} size="sm" />
-        <Price price={4200} size="lg" />
+        <Price price={420000} />
+        <Price price={420000} size="sm" />
+        <Price price={420000} size="lg" />
       </ExampleRow>
       <ExampleRow label="Price — discount + Bangla digits">
-        <Price price={3900} originalPrice={4900} showPercentOff />
-        <Price price={3900} originalPrice={4900} size="lg" showPercentOff />
-        <Price price={3900} originalPrice={4900} locale="en" showPercentOff />
+        <Price price={390000} originalPrice={490000} showPercentOff />
+        <Price price={390000} originalPrice={490000} size="lg" showPercentOff />
+        <Price price={390000} originalPrice={490000} locale="en" showPercentOff />
       </ExampleRow>
       <ExampleRow label="Quantity stepper">
         <QuantityStepper value={qty} onChange={setQty} label="Urban Runner" min={1} max={10} />

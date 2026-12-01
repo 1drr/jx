@@ -1,33 +1,22 @@
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { products, variants } from "@/lib/db/schema";
-import type { ProductWithVariants } from "@/features/catalog/queries";
+import { getProductBySlug } from "@/lib/db/repos/catalog";
 
-/** One active product (by slug) with its variants for the PDP. */
-export async function getProductBySlug(
-  slug: string,
-): Promise<ProductWithVariants | null> {
+/**
+ * One product (by slug) with brand/category, color options, images and
+ * active variants — the full PDP payload from the catalog repository.
+ */
+export async function getStoreProductBySlug(slug: string) {
   const db = await getDb();
-  const rows = await db
-    .select()
-    .from(products)
-    .leftJoin(variants, eq(variants.productId, products.id))
-    .where(eq(products.slug, slug))
-    .limit(50);
-
-  const productRow = rows.at(0)?.products;
-  if (!productRow) return null;
-
-  const list: ProductWithVariants = { ...productRow, variants: [] };
-  for (const row of rows) {
-    if (row.variants) list.variants.push(row.variants);
-  }
-  return list;
+  return getProductBySlug(db, slug);
 }
 
 export async function requireProductBySlug(slug: string) {
-  const product = await getProductBySlug(slug);
+  const product = await getStoreProductBySlug(slug);
   if (!product) notFound();
   return product;
 }
+
+export type StoreProduct = NonNullable<
+  Awaited<ReturnType<typeof getStoreProductBySlug>>
+>;

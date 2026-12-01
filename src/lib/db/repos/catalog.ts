@@ -1,0 +1,346 @@
+/**
+ * Catalog repositories — brands, categories, products, options, variants,
+ * images, size charts. All SQL lives here; feature code calls these typed
+ * functions only.
+ */
+import { and, asc, desc, eq, gt, inArray, like, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
+import type { Db } from "@/lib/db";
+import {
+  brands,
+  categories,
+  productImages,
+  productOptions,
+  productVariants,
+  products,
+  sizeCharts,
+  type Gender,
+  type ProductStatus,
+} from "@/lib/db/schema";
+
+/* ─────────────────────────── categories ─────────────────────────── */
+
+export function listActiveCategories(db: Db) {
+  return db
+    .select()
+    .from(categories)
+    .where(eq(categories.isActive, true))
+    .orderBy(asc(categories.sortOrder), asc(categories.nameEn));
+}
+
+export function getCategoryBySlug(db: Db, slug: string) {
+  return db
+    .select()
+    .from(categories)
+    .where(eq(categories.slug, slug))
+    .get();
+}
+
+export function listChildCategories(db: Db, parentId: string) {
+  return db
+    .select()
+    .from(categories)
+    .where(and(eq(categories.parentId, parentId), eq(categories.isActive, true)))
+    .orderBy(asc(categories.sortOrder));
+}
+
+/* ─────────────────────────── brands ─────────────────────────── */
+
+export function listBrands(db: Db) {
+  return db.select().from(brands).orderBy(asc(brands.name));
+}
+
+export function getBrandBySlug(db: Db, slug: string) {
+  return db.select().from(brands).where(eq(brands.slug, slug)).get();
+}
+
+/* ─────────────────────────── products ─────────────────────────── */
+
+/** Primary image via correlated subquery (one row per product). */
+const primaryImageSql = sql<string | null>`(
+  select pi.r2_key from product_images pi
+  where pi.product_id = ${products.id} and pi.is_primary = 1
+  order by pi.sort_order limit 1
+)`;
+
+const childCategory = alias(categories, "child_category");
+
+export const productCardColumns = {
+  id: products.id,
+  slug: products.slug,
+  nameBn: products.nameBn,
+  nameEn: products.nameEn,
+  gender: products.gender,
+  basePrice: products.basePrice,
+  compareAtPrice: products.compareAtPrice,
+  status: products.status,
+  isFeatured: products.isFeatured,
+  brandName: brands.name,
+  brandSlug: brands.slug,
+  categoryNameBn: childCategory.nameBn,
+  categorySlug: childCategory.slug,
+  imageKey: primaryImageSql,
+  createdAt: products.createdAt,
+};
+
+export type ProductCard = {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  gender: Gender;
+  basePrice: number;
+  compareAtPrice: number | null;
+  status: ProductStatus;
+  isFeatured: boolean;
+  brandName: string | null;
+  brandSlug: string | null;
+  categoryNameBn: string | null;
+  categorySlug: string | null;
+  imageKey: string | null;
+  createdAt: Date;
+};
+
+export type ProductListSort = "newest" | "price_asc" | "price_desc" | "featured";
+
+export interface ProductListFilters {
+  categorySlug?: string;
+  brandSlug?: string;
+  gender?: Gender;
+  onSaleOnly?: boolean;
+  featuredOnly?: boolean;
+  sort?: ProductListSort;
+  page?: number;
+  pageSize?: number;
+  includeDrafts?: boolean;
+}
+
+export async function listProducts(
+  db: Db,
+  filters: ProductListFilters = {},
+): Promise<{ items: ProductCard[]; total: number; page: number; pageSize: number }> {
+  const page = Math.max(1, filters.page ?? 1);
+  const pageSize = Math.min(48, Math.max(1, filters.pageSize ?? 12));
+
+  const conditions = [];
+  if (!filters.includeDrafts) conditions.push(eq(products.status, "active"));
+  if (filters.categorySlug) conditions.push(eq(childCategory.slug, filters.categorySlug));
+  if (filters.brandSlug) conditions.push(eq(brands.slug, filters.brandSlug));
+  if (filters.gender) conditions.push(eq(products.gender, filters.gender));
+  if (filters.featuredOnly) conditions.push(eq(products.isFeatured, true));
+  if (filters.onSaleOnly) conditions.push(gt(products.compareAtPrice, products.basePrice));
+
+  const where = conditions.length ? and(...conditions) : undefined;
+
+  const orderBy = (() => {
+    switch (filters.sort) {
+      case "price_asc":
+        return [asc(products.basePrice)];
+      case "price_desc":
+        return [desc(products.basePrice)];
+      case "featured":
+        return [desc(products.isFeatured), desc(products.createdAt)];
+      default:
+        return [desc(products.createdAt)];
+    }
+  })();
+
+  const [items, countRow] = await Promise.all([
+    db
+      .select(productCardColumns)
+      .from(products)
+      .leftJoin(brands, eq(products.brandId, brands.id))
+      .leftJoin(childCategory, eq(products.categoryId, childCategory.id))
+      .where(where)
+      .orderBy(...orderBy)
+      .limit(pageSize)
+      .offset((page - 1) * pageSize),
+    db
+      .select({ count: sql<number>`count(*)` })
+      .from(products)
+      .leftJoin(brands, eq(products.brandId, brands.id))
+      .leftJoin(childCategory, eq(products.categoryId, childCategory.id))
+      .where(where),
+  ]);
+
+  return { items: items as ProductCard[], total: countRow[0]?.count ?? 0, page, pageSize };
+}
+
+export function featuredProducts(db: Db, limit = 8) {
+  return listProducts(db, { featuredOnly: true, sort: "featured", pageSize: limit });
+}
+
+/** Full PDP payload: product + brand/category + colors + images + variants. */
+export async function getProductBySlug(db: Db, slug: string) {
+  const product = await db
+    .select({
+      product: products,
+      brand: brands,
+      category: childCategory,
+    })
+    .from(products)
+    .leftJoin(brands, eq(products.brandId, brands.id))
+    .leftJoin(childCategory, eq(products.categoryId, childCategory.id))
+    .where(eq(products.slug, slug))
+    .get();
+
+  if (!product) return null;
+
+  const [options, images, variants] = await Promise.all([
+    db
+      .select()
+      .from(productOptions)
+      .where(eq(productOptions.productId, product.product.id))
+      .orderBy(asc(productOptions.sortOrder)),
+    db
+      .select()
+      .from(productImages)
+      .where(eq(productImages.productId, product.product.id))
+      .orderBy(desc(productImages.isPrimary), asc(productImages.sortOrder)),
+    db
+      .select()
+      .from(productVariants)
+      .where(
+        and(
+          eq(productVariants.productId, product.product.id),
+          eq(productVariants.isActive, true),
+        ),
+      )
+      .orderBy(asc(productVariants.size)),
+  ]);
+
+  return { ...product, options, images, variants };
+}
+
+export async function getRelatedProducts(
+  db: Db,
+  productId: string,
+  categoryId: string | null,
+  limit = 4,
+): Promise<ProductCard[]> {
+  const rows = await db
+    .select(productCardColumns)
+    .from(products)
+    .leftJoin(brands, eq(products.brandId, brands.id))
+    .leftJoin(childCategory, eq(products.categoryId, childCategory.id))
+    .where(
+      and(
+        eq(products.status, "active"),
+        ne(products.id, productId),
+        categoryId ? eq(products.categoryId, categoryId) : undefined,
+      ),
+    )
+    .orderBy(desc(products.isFeatured), desc(products.createdAt))
+    .limit(limit);
+  return rows as ProductCard[];
+}
+
+/* ─────────────────────────── variants ─────────────────────────── */
+
+export function getVariantsByIds(db: Db, ids: string[]) {
+  if (ids.length === 0) return Promise.resolve([]);
+  return db
+    .select({
+      variant: productVariants,
+      option: productOptions,
+      product: products,
+    })
+    .from(productVariants)
+    .innerJoin(productOptions, eq(productVariants.colorId, productOptions.id))
+    .innerJoin(products, eq(productVariants.productId, products.id))
+    .where(inArray(productVariants.id, ids));
+}
+
+export function getVariantBySku(db: Db, sku: string) {
+  return db
+    .select({ variant: productVariants, option: productOptions, product: products })
+    .from(productVariants)
+    .innerJoin(productOptions, eq(productVariants.colorId, productOptions.id))
+    .innerJoin(products, eq(productVariants.productId, products.id))
+    .where(eq(productVariants.sku, sku))
+    .get();
+}
+
+/** Effective unit price in paisa: variant override or product base price. */
+export function effectiveUnitPrice(
+  variant: { priceOverride: number | null },
+  product: { basePrice: number },
+): number {
+  return variant.priceOverride ?? product.basePrice;
+}
+
+/** Derives the storefront stock state used by StockBadge / SizeSelector. */
+export function stockStatus(
+  variant: { stockQuantity: number; lowStockThreshold: number },
+): "in" | "low" | "out" {
+  if (variant.stockQuantity <= 0) return "out";
+  if (variant.stockQuantity <= variant.lowStockThreshold) return "low";
+  return "in";
+}
+
+/* ─────────────────────────── size charts ─────────────────────────── */
+
+/** Most specific chart wins: brand+category > brand > category > default. */
+export function getSizeChart(
+  db: Db,
+  opts: { brandId?: string | null; categoryId?: string | null } = {},
+) {
+  const specific = [
+    opts.brandId && opts.categoryId
+      ? and(eq(sizeCharts.brandId, opts.brandId), eq(sizeCharts.categoryId, opts.categoryId))
+      : undefined,
+    opts.brandId ? and(eq(sizeCharts.brandId, opts.brandId), sql`${sizeCharts.categoryId} is null`) : undefined,
+    opts.categoryId ? and(eq(sizeCharts.categoryId, opts.categoryId), sql`${sizeCharts.brandId} is null`) : undefined,
+    sql`${sizeCharts.brandId} is null and ${sizeCharts.categoryId} is null`,
+  ].filter(Boolean);
+
+  return db
+    .select()
+    .from(sizeCharts)
+    .where(or(...specific))
+    .orderBy(asc(sizeCharts.cmX10));
+}
+
+/* ─────────────────────── admin mutations ─────────────────────── */
+
+export function upsertProduct(db: Db, values: typeof products.$inferInsert) {
+  return db
+    .insert(products)
+    .values(values)
+    .onConflictDoUpdate({
+      target: products.slug,
+      set: {
+        nameBn: values.nameBn,
+        nameEn: values.nameEn,
+        descriptionBn: values.descriptionBn,
+        descriptionEn: values.descriptionEn,
+        basePrice: values.basePrice,
+        compareAtPrice: values.compareAtPrice ?? null,
+        status: values.status,
+        isFeatured: values.isFeatured,
+        updatedAt: new Date(),
+      },
+    })
+    .returning()
+    .get();
+}
+
+export function setVariantStock(db: Db, variantId: string, quantity: number) {
+  if (quantity < 0) {
+    return Promise.reject(new Error("stock_quantity cannot be negative"));
+  }
+  return db
+    .update(productVariants)
+    .set({ stockQuantity: quantity })
+    .where(eq(productVariants.id, variantId))
+    .run();
+}
+
+export function searchProductsBySkuPrefix(db: Db, prefix: string) {
+  return db
+    .select({ variant: productVariants, product: products })
+    .from(productVariants)
+    .innerJoin(products, eq(productVariants.productId, products.id))
+    .where(like(productVariants.sku, `${prefix}%`))
+    .limit(20);
+}

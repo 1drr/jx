@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
-import { formatTakaBn, formatTakaEn } from "@/lib/utils";
+import { formatPaisaBn, formatPaisaEn } from "@/lib/db/money";
 
 export interface PriceProps {
-  /** Current/sale price in whole taka */
+  /** Current/sale price in integer paisa (DB money unit; 1 taka = 100 paisa) */
   price: number;
-  /** Original price in whole taka; renders struck-through when > price */
+  /** Original price in paisa; renders struck-through when > price */
   originalPrice?: number;
   /** bn = Bangla digits (default), en = Latin digits */
   locale?: "bn" | "en";
@@ -29,7 +29,7 @@ export function Price({
   showPercentOff,
   className,
 }: PriceProps) {
-  const fmt = locale === "bn" ? formatTakaBn : formatTakaEn;
+  const fmt = locale === "bn" ? formatPaisaBn : formatPaisaEn;
   const hasDiscount = originalPrice !== undefined && originalPrice > price;
   const pct =
     hasDiscount && originalPrice

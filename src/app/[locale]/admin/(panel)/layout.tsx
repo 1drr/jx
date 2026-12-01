@@ -10,6 +10,8 @@ import type { Locale } from "@/i18n/routing";
  * cookie's existence — THIS layout validates the KV session server-side
  * and redirects to login otherwise. /admin/login lives outside this group.
  */
+export const dynamic = "force-dynamic";
+
 export default async function AdminPanelLayout({
   children,
   params,

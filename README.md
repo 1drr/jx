@@ -1,0 +1,122 @@
+# Juta Ghor — জুতা ঘর (Shoe Store)
+
+Production-grade e-commerce for a single shoe shop on **Cloudflare Workers**:
+storefront at `/` (Bangla default, English switchable) and admin panel at `/admin`.
+Products have **color × size variants** (own SKU, stock, optional price) in BDT (৳).
+Payments: Cash on Delivery + manual bKash/Nagad (adapter interface for a future gateway).
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router) + TypeScript (strict) |
+| Hosting | Cloudflare Workers via `@opennextjs/cloudflare` |
+| Database | D1 + Drizzle ORM + drizzle-kit migrations |
+| Media | R2 bucket `MEDIA` |
+| Cache/Sessions | KV `NEXT_INC_CACHE_KV` (ISR cache) and `SESSIONS` (auth) |
+| Validation | Zod (server-side, every input) |
+| Styling | Tailwind CSS 4, flat design system — **zero shadows** |
+| i18n | next-intl (`bn` default, `en`), Hind Siliguri + Inter |
+| Tests | Vitest (unit) + Playwright (e2e) |
+
+### Environments (wrangler.jsonc)
+
+- **local** — top-level config; `npm run preview` runs the real Workers runtime (workerd) locally via miniflare with local D1/R2/KV state under `.wrangler/`.
+- **preview** — `env.preview` (worker `shoe-store-preview`), staging resources.
+- **production** — `env.production` (worker `shoe-store-production`), production resources.
+
+## Local setup
+
+```bash
+bun install            # or: npm install
+
+# 1. Create the Cloudflare resources once (requires wrangler login):
+npx wrangler login
+npx wrangler d1 create shoe-store-db
+npx wrangler r2 bucket create shoe-store-media
+npx wrangler kv namespace create CACHE        # paste its id into NEXT_INC_CACHE_KV
+npx wrangler kv namespace create SESSIONS    # paste its id into SESSIONS
+# For preview/production envs repeat with e.g. shoe-store-db-preview etc.
+
+# 2. Paste the returned IDs into wrangler.jsonc (REPLACE_WITH_* placeholders).
+
+# 3. Apply schema + seed data to the LOCAL D1:
+npm run db:migrate:local     # wrangler d1 migrations apply DB --local
+npm run db:seed              # 2 products, 6 variants incl. a 0-stock one
+
+# 4. Regenerate binding types after editing wrangler.jsonc:
+npm run cf-typegen
+
+# 5. Run:
+npm run dev        # next dev (bindings via initOpenNextCloudflareForDev)
+npm run preview    # REAL Workers runtime (workerd) on :8787 ← use this to prove deploys
+```
+
+`npm run dev` serves on `http://localhost:3000` (the sandbox gateway maps it to the
+preview panel). `npm run preview` builds via OpenNext then serves on `http://localhost:8787`.
+
+## Deploy
+
+```bash
+# apply migrations to the remote D1 first
+npm run db:migrate:remote      # wrangler d1 migrations apply DB --remote
+
+npm run deploy                 # opennextjs-cloudflare build && deploy
+# staging: npx wrangler deploy --env preview
+# production: npx wrangler deploy --env production
+```
+
+## Scripts
+
+| Script | Purpose |
+| --- | --- |
+| `dev` | next dev on :3000 with local bindings |
+| `preview` | OpenNext build + Workers-runtime preview on :8787 |
+| `deploy` | OpenNext build + deploy to Cloudflare |
+| `build` | next build |
+| `db:generate` | drizzle-kit generate SQL from `src/lib/db/schema.ts` |
+| `db:migrate:local` / `:remote` | apply D1 migrations locally / remotely |
+| `db:seed` | seed local D1 (2 products, 6 variants) |
+| `cf-typegen` | regenerate `cloudflare-env.d.ts` from wrangler.jsonc |
+| `lint` | ESLint **+ no-shadows check** (fails the build on any shadow/ring) |
+| `typecheck` | `tsc --noEmit` (strict) |
+| `test` / `e2e` | Vitest unit tests / Playwright e2e |
+
+## Folder structure
+
+```
+src/app/[locale]/(store)/…    storefront routes (home, products/[slug])
+src/app/[locale]/admin/…     admin routes (auth in a later milestone)
+src/app/api/…                route handlers (health check)
+src/features/{catalog,…}     feature modules (queries, components, actions)
+src/lib/{db,env,validation}  drizzle schema+client, binding helper, zod schemas
+src/i18n/                    next-intl routing + request config
+messages/{bn,en}.json        user-facing strings (both languages)
+src/components/ui            flat design-system primitives
+scripts/                     check-no-shadows.mjs, seed.ts
+tests/{unit,e2e}             Vitest + Playwright
+drizzle/migrations/          SQL migrations applied to D1
+```
+
+## Design law: NO SHADOWS
+
+No `box-shadow`, `drop-shadow`, `text-shadow`, inset shadows, glows, or Tailwind
+`ring-*` (ring renders as box-shadow) anywhere — enforced by
+`scripts/check-no-shadows.mjs`, wired into `npm run lint` (and CI via lint).
+Depth comes only from 1px borders, tonal surfaces, spacing and contrast.
+Focus states use `outline` + `outline-offset`. Verified in the browser: 0 of 73
+rendered elements had any shadow computed style.
+
+## Bindings access rule
+
+All binding access goes through `src/lib/env.ts` → `getCloudflareContext()`
+(async form). `getDb()` opens D1 in one place. Never import the adapter directly
+in features. KV binding for the ISR cache is named `NEXT_INC_CACHE_KV` because
+OpenNext's kvIncrementalCache looks up that exact name (wired in
+`open-next.config.ts`).
+
+## Notes / placeholders
+
+- `wrangler.jsonc` contains `REPLACE_WITH_*` placeholders for remote resource IDs — filled in the moment you create the resources (steps above).
+- Turnstile keys and admin auth land in later milestones (`SESSIONS` KV is reserved for it).
+- `db:seed` writes to the **local** D1 state only; seeding remote is a later admin-panel feature.

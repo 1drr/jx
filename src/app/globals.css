@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Design tokens — flat design system, ZERO shadows allowed (see
+   scripts/check-no-shadows.mjs). Depth comes only from 1px borders,
+   tonal surfaces, spacing and contrast.
+   ───────────────────────────────────────────────────────────────────────── */
+@theme {
+  --color-background: oklch(100% 0 0);
+  --color-foreground: oklch(13% 0.01 250);
+  --color-card: oklch(100% 0 0);
+  --color-card-foreground: oklch(13% 0.01 250);
+  --color-muted: oklch(96.5% 0.002 250);
+  --color-muted-foreground: oklch(45% 0.02 250);
+  --color-primary: oklch(24% 0.02 250);
+  --color-primary-foreground: oklch(98% 0.002 250);
+  --color-secondary: oklch(96.5% 0.002 250);
+  --color-secondary-foreground: oklch(20% 0.01 250);
+  --color-accent: oklch(96.5% 0.002 250);
+  --color-accent-foreground: oklch(20% 0.01 250);
+  --color-destructive: oklch(55% 0.22 27);
+  --color-destructive-foreground: oklch(98% 0 0);
+  --color-border: oklch(91% 0.005 250);
+  --color-input: oklch(91% 0.005 250);
+  /* focus halos are BANNED (they render box-shadow): focus uses outline */
+
+  --radius-tile: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 999px;
+
+  --font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
+  --font-bangla: var(--font-hind-siliguri), var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Focus states: CSS outline with offset — NEVER box-shadow/ring */
+  :focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Stronger focus treatment for primary controls (still flat) */
+  .focus-flat {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dark mode: tonal surfaces, no shadows */
+.dark body {
+  background: var(--color-background);
+}
+@media (prefers-color-scheme: dark) {
+  @layer base {
+    :root:not(.light) {
+      --color-background: oklch(18% 0.005 250);
+      --color-foreground: oklch(96% 0.002 250);
+      --color-card: oklch(21% 0.005 250);
+      --color-card-foreground: oklch(96% 0.002 250);
+      --color-muted: oklch(26% 0.005 250);
+      --color-muted-foreground: oklch(68% 0.01 250);
+      --color-primary: oklch(96% 0.002 250);
+      --color-primary-foreground: oklch(15% 0.01 250);
+      --color-secondary: oklch(26% 0.005 250);
+      --color-secondary-foreground: oklch(96% 0.002 250);
+      --color-accent: oklch(26% 0.005 250);
+      --color-accent-foreground: oklch(96% 0.002 250);
+      --color-border: oklch(32% 0.005 250);
+      --color-input: oklch(32% 0.005 250);
+    }
+  }
+}

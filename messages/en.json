@@ -1,0 +1,41 @@
+{
+  "common": {
+    "brand": "Juta Ghor",
+    "tagline": "Premium footwear, honest prices",
+    "home": "Home",
+    "shop": "Shop",
+    "admin": "Admin",
+    "languageSwitch": "Switch language",
+    "languageSwitchLabel": "Language: English",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
+    "themeToggleLabel": "Toggle theme",
+    "skipToContent": "Skip to content for screen readers"
+  },
+  "home": {
+    "title": "Welcome to Juta Ghor",
+    "subtitle": "Pick color and size on every model, see stock live, order from home.",
+    "currency": "৳",
+    "productsFromD1": "Products from the D1 database",
+    "dbOk": "Database connection OK",
+    "dbError": "Database connection failed",
+    "variantCount": "{count, plural, one {# variant} other {# variants}}",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "inStockCount": "{count, plural, one {# pair in stock} other {# pairs in stock}}",
+    "viewProduct": "View",
+    "footerNote": "Cash on Delivery and bKash/Nagad payments supported"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "subtitle": "Catalog, order and customer management",
+    "login": "Login",
+    "backToStore": "Back to store",
+    "stats": {
+      "products": "Products",
+      "variants": "Variants",
+      "inStockUnits": "Stock units"
+    },
+    "protected": "This page is protected — authentication lands in a later milestone"
+  }
+}

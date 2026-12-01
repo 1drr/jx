@@ -1,0 +1,110 @@
+// Wrangler config for the shoe-store Worker (OpenNext for Cloudflare adapter).
+// Top-level keys are the LOCAL defaults (`wrangler dev` / `opennextjs-cloudflare preview`).
+// The `env.preview` and `env.production` blocks hold the real remote resource IDs.
+//
+// One-time setup (see README §Setup) fills these in:
+//   wrangler d1 create shoe-store-db          -> paste database_id below
+//   wrangler r2 bucket create shoe-store-media
+//   wrangler kv namespace create CACHE         -> paste id
+//   wrangler kv namespace create SESSIONS     -> paste id
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shoe-store",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  // Static assets served by the Workers runtime (OpenNext output)
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // Self-reference so the Worker can call itself (required by OpenNext tag cache)
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "shoe-store" }
+  ],
+
+  // ── Bindings ────────────────────────────────────────────────────────────
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "shoe-store-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "shoe-store-media",
+      "preview_bucket_name": "shoe-store-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      // Backs Next.js ISR/incremental cache via open-next.config.ts (kvIncrementalCache).
+      // Named NEXT_INC_CACHE_KV because the adapter looks up that exact binding name.
+      "binding": "NEXT_INC_CACHE_KV",
+      "id": "REPLACE_WITH_CACHE_KV_ID",
+      "preview_id": "REPLACE_WITH_CACHE_KV_ID"
+    },
+    {
+      "binding": "SESSIONS",
+      "id": "REPLACE_WITH_SESSIONS_KV_ID",
+      "preview_id": "REPLACE_WITH_SESSIONS_KV_ID"
+    }
+  ],
+
+  // ── Environments ───────────────────────────────────────────────────────
+  "env": {
+    // `wrangler dev --env preview` / deploy staging
+    "preview": {
+      "name": "shoe-store-preview",
+      "vars": { "APP_ENV": "preview" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "shoe-store-db-preview",
+          "database_id": "REPLACE_WITH_PREVIEW_D1_DATABASE_ID",
+          "migrations_dir": "drizzle/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "shoe-store-media-preview",
+          "preview_bucket_name": "shoe-store-media-preview"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_PREVIEW_CACHE_KV_ID" },
+        { "binding": "SESSIONS", "id": "REPLACE_WITH_PREVIEW_SESSIONS_KV_ID" }
+      ]
+    },
+    // production deploys
+    "production": {
+      "name": "shoe-store-production",
+      "vars": { "APP_ENV": "production" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "shoe-store-db-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+          "migrations_dir": "drizzle/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "shoe-store-media-production",
+          "preview_bucket_name": "shoe-store-media-production"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_PRODUCTION_CACHE_KV_ID" },
+        { "binding": "SESSIONS", "id": "REPLACE_WITH_PRODUCTION_SESSIONS_KV_ID" }
+      ]
+    }
+  }
+}

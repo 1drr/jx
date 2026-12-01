@@ -59,3 +59,14 @@ preview.pid
 
 # Skills directory
 /skills/
+# local deploy secrets & outputs (never commit)
+.env*
+download/
+.scratch/
+*.pid
+dev.log
+preview.log
+.wrangler/
+.open-next/
+test-results/
+playwright-report/

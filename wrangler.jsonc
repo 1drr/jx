@@ -97,16 +97,21 @@
     // production deploys
     "production": {
       "name": "shoe-store-production",
+      // Custom domain (zone intactic.tech in this account); wrangler creates the DNS record.
+      "routes": [
+        { "pattern": "jxshoes.intactic.tech", "custom_domain": true }
+      ],
       "vars": {
         "APP_ENV": "production",
-        "TURNSTILE_SITE_KEY": "",
+        // Site key is public; the secret is a Worker secret (wrangler secret put).
+        "TURNSTILE_SITE_KEY": "__GEN__",
         "TURNSTILE_SECRET_KEY": ""
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "shoe-store-db-production",
-          "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+          "database_id": "92b724b9-5bf5-496f-91f0-4f0e6d99e4ca",
           "migrations_dir": "drizzle/migrations"
         }
       ],
@@ -118,8 +123,8 @@
         }
       ],
       "kv_namespaces": [
-        { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_PRODUCTION_CACHE_KV_ID" },
-        { "binding": "SESSIONS", "id": "REPLACE_WITH_PRODUCTION_SESSIONS_KV_ID" }
+        { "binding": "NEXT_INC_CACHE_KV", "id": "977431ec4f8d44bdbad47ccf83ef380d" },
+        { "binding": "SESSIONS", "id": "795d37a8a3ea4975963b906af55ccbc9" }
       ]
     }
   }

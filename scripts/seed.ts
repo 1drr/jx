@@ -582,11 +582,16 @@ async function main() {
   }
 
   const remote = process.argv.includes("--remote");
+  // Optional named-environment passthrough: `npm run db:seed -- --remote --env production`
+  const envFlag =
+    process.argv.indexOf("--env") !== -1
+      ? ["--env", process.argv[process.argv.indexOf("--env") + 1] ?? "production"]
+      : [];
   const tmpDir = mkdtempSync(join(tmpdir(), "jg-seed-"));
   const sqlFile = join(tmpDir, "seed.sql");
   writeFileSync(sqlFile, stmts.join("\n"));
 
-  const baseArgs = ["d1", "execute", "DB", remote ? "--remote" : "--local", "-y"];
+  const baseArgs = ["d1", "execute", "DB", remote ? "--remote" : "--local", ...envFlag, "-y"];
   console.log(`→ ${remote ? "remote" : "local"} D1: ${stmts.length} statements…`);
   try {
     const output = execFileSync("npx", ["wrangler", ...baseArgs, "--file", sqlFile], {

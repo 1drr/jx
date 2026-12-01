@@ -256,6 +256,11 @@ export const customers = sqliteTable(
     /** BD mobile number, unique — the shop's login-free identity key. */
     phone: text("phone").notNull(),
     email: text("email"),
+    /**
+     * Optional account credential: null = guest (phone-only identity),
+     * set = registered account (PBKDF2 hash, see lib/auth/password.ts).
+     */
+    passwordHash: text("password_hash"),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(now),
@@ -263,6 +268,10 @@ export const customers = sqliteTable(
   (t) => [
     uniqueIndex("customers_phone_unique").on(t.phone),
     index("customers_email_idx").on(t.email),
+    // Registered accounts own their email (guests may share a contact email).
+    uniqueIndex("customers_email_unique_for_accounts")
+      .on(t.email)
+      .where(sql`${t.email} is not null and ${t.passwordHash} is not null`),
   ],
 );
 

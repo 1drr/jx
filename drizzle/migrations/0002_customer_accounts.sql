@@ -1,0 +1,2 @@
+ALTER TABLE `customers` ADD `password_hash` text;--> statement-breakpoint
+CREATE UNIQUE INDEX `customers_email_unique_for_accounts` ON `customers` (`email`) WHERE "customers"."email" is not null and "customers"."password_hash" is not null;

@@ -15,6 +15,13 @@
       "when": 1796146117561,
       "tag": "0001_fts5_and_inventory_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796148561887,
+      "tag": "0002_customer_accounts",
+      "breakpoints": true
     }
   ]
 }

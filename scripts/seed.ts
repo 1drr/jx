@@ -21,8 +21,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { randomBytes, scryptSync } from "node:crypto";
 import { ulid } from "ulid";
+import { hashPassword } from "@/lib/auth/password";
 
 /* ─────────────────────────── utilities ─────────────────────────── */
 
@@ -48,12 +48,6 @@ const qInt = (v: number | null | undefined): string => (v == null ? "null" : Str
 const paisa = (taka: number): number => Math.round(taka * 100);
 const daysAgoSec = (days: number, hourOffset = 0): number =>
   Math.floor(Date.now() / 1000) - days * 86400 + hourOffset;
-
-function hashPasswordSync(password: string): string {
-  const salt = randomBytes(16);
-  const hash = scryptSync(password.normalize("NFKC"), salt, 64);
-  return `scrypt$16384$${salt.toString("hex")}$${hash.toString("hex")}`;
-}
 
 /* ─────────────────────────── static data ─────────────────────────── */
 
@@ -553,7 +547,7 @@ emitOrder(orderB, orderB_items, [
 // Owner admin (password from env, scrypt-hashed — never stored raw).
 {
   const email = (process.env.ADMIN_EMAIL ?? "admin@jutaghor.test").toLowerCase();
-  const hash = hashPasswordSync(process.env.ADMIN_PASSWORD!);
+  const hash = await hashPassword(process.env.ADMIN_PASSWORD!);
   stmts.push(
     `INSERT INTO admin_users (id, name, email, password_hash, role, is_active, last_login_at, created_at) VALUES (${q(ulid())}, ${q("Shop Owner")}, ${q(email)}, ${q(hash)}, 'owner', 1, null, ${daysAgoSec(180)});`,
   );

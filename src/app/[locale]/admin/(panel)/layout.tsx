@@ -1,0 +1,77 @@
+import { setRequestLocale } from "next-intl/server";
+import { redirect } from "next/navigation";
+import {
+  getAdminSession,
+  ADMIN_COOKIE,
+} from "@/lib/auth/session";
+import { type AdminRole } from "@/lib/auth/permissions";
+import { logoutAdminAction, logoutEverywhereAdminAction } from "@/lib/auth/admin-actions";
+import type { Locale } from "@/i18n/routing";
+
+/**
+ * Real admin gate. The middleware only avoids round trips by checking the
+ * cookie's existence — THIS layout validates the KV session server-side
+ * and redirects to login otherwise. /admin/login lives outside this group.
+ */
+export default async function AdminPanelLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  // Next 16's generated validator types route params as plain strings;
+  // the locale is narrowed for next-intl below.
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+
+  const session = await getAdminSession();
+  if (!session) redirect("/admin/login");
+
+  const bn = locale === "bn";
+  const roleLabel: Record<AdminRole, string> = {
+    owner: bn ? "মালিক" : "Owner",
+    manager: bn ? "ম্যানেজার" : "Manager",
+    staff: bn ? "স্টাফ" : "Staff",
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {bn ? "অ্যাডমিন প্যানেল" : "Admin Panel"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-c">
+            {session.name} · {session.email} ·{" "}
+            <span className="rounded-pill border px-2 py-0.5 text-caption font-semibold">
+              {roleLabel[session.role]}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <form action={logoutAdminAction}>
+            <button
+              type="submit"
+              className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
+            >
+              {bn ? "লগ আউট" : "Log out"}
+            </button>
+          </form>
+          <form action={logoutEverywhereAdminAction}>
+            <button
+              type="submit"
+              className="focus-flat min-h-11 rounded-pill border border-danger-600/40 px-4 text-sm font-medium text-danger-700 hover:bg-danger-50"
+              title={bn ? "সব ডিভাইস থেকে লগ আউট" : "Invalidate every session"}
+            >
+              {bn ? "সব ডিভাইস লগ আউট" : "Log out everywhere"}
+            </button>
+          </form>
+        </div>
+      </header>
+      <main className="mt-8">{children}</main>
+      {/* Cookie name surfaced for debugging; not a security boundary. */}
+      <p className="sr-only">{ADMIN_COOKIE}</p>
+    </div>
+  );
+}

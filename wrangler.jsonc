@@ -14,6 +14,14 @@
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 
+  // Turnstile (fill real keys for production; empty = fail-closed disabled
+  // outside production). Site key is exposed to the client via the server.
+  "vars": {
+    "APP_ENV": "development",
+    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SECRET_KEY": ""
+  },
+
   // Static assets served by the Workers runtime (OpenNext output)
   "assets": {
     "directory": ".open-next/assets",
@@ -61,7 +69,11 @@
     // `wrangler dev --env preview` / deploy staging
     "preview": {
       "name": "shoe-store-preview",
-      "vars": { "APP_ENV": "preview" },
+      "vars": {
+        "APP_ENV": "preview",
+        "TURNSTILE_SITE_KEY": "",
+        "TURNSTILE_SECRET_KEY": ""
+      },
       "d1_databases": [
         {
           "binding": "DB",
@@ -85,7 +97,11 @@
     // production deploys
     "production": {
       "name": "shoe-store-production",
-      "vars": { "APP_ENV": "production" },
+      "vars": {
+        "APP_ENV": "production",
+        "TURNSTILE_SITE_KEY": "",
+        "TURNSTILE_SECRET_KEY": ""
+      },
       "d1_databases": [
         {
           "binding": "DB",

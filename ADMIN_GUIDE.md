@@ -45,7 +45,11 @@ layer (`src/lib/cache/revalidate.ts`). If you ever need a manual sweep:
 - Font additions to the theme allow-list, new icon types
 - Bug fixes and dependency updates
 
-Deploy steps (no content is touched — the database survives every deploy):
+**Deployment is automatic:** push to `main` → the GitHub Actions pipeline
+runs quality gates + e2e (including the zero-deploy proof) and, when green,
+applies D1 migrations and deploys to production itself (~4 minutes, no
+human steps). The deployed commit shows on the admin **Health** page.
+Manual fallback, if ever needed:
 
 ```bash
 set -a; source .env.deploy; set +a

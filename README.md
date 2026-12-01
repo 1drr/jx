@@ -65,6 +65,22 @@ preview panel). `npm run preview` builds via OpenNext then serves on `http://loc
 
 ## Deploy
 
+**Push to `main` → automatic deployment.** The GitHub Actions pipeline
+(`.github/workflows/ci-cd.yml`) runs quality gates, the full e2e suite
+(including the zero-deploy <5 s proof) on the real OpenNext runtime, then —
+only if everything is green — applies remote D1 migrations, deploys to
+Cloudflare Workers (production), stamps `app_version` and smoke-tests the
+live site. Latest run badge is at the top of this file. Public repo →
+unlimited GitHub-hosted runner minutes.
+
+| Repo secret (Actions) | Purpose |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Workers/D1/R2/KV deploy (stored encrypted; set once via `scripts/setup-github-secrets.py`) |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account |
+| `ADMIN_E2E_PASSWORD` | owner password for the seeded CI database + admin-login e2e |
+
+Manual fallback (same steps the pipeline runs):
+
 ```bash
 # apply migrations to the remote D1 first
 npm run db:migrate:remote      # wrangler d1 migrations apply DB --remote
@@ -73,6 +89,7 @@ npm run deploy                 # opennextjs-cloudflare build && deploy
 # staging: npx wrangler deploy --env preview
 # production: npx wrangler deploy --env production
 ```
+
 
 ## Scripts
 

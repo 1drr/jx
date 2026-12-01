@@ -112,6 +112,8 @@ jobs:
       # storefront within 5 seconds — no rebuild, no deploy.
       - name: Run end-to-end tests
         run: E2E_BASE_URL=http://localhost:8787 npx playwright test --reporter=line
+        env:
+          ADMIN_E2E_PASSWORD: ${{ secrets.ADMIN_E2E_PASSWORD }}
 
       - name: Upload test artifacts
         if: failure()

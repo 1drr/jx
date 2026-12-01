@@ -1,35 +1,255 @@
 @import "tailwindcss";
 
-/* ─────────────────────────────────────────────────────────────────────────
-   Design tokens — flat design system, ZERO shadows allowed (see
-   scripts/check-no-shadows.mjs). Depth comes only from 1px borders,
-   tonal surfaces, spacing and contrast.
-   ───────────────────────────────────────────────────────────────────────── */
-@theme {
-  --color-background: oklch(100% 0 0);
-  --color-foreground: oklch(13% 0.01 250);
-  --color-card: oklch(100% 0 0);
-  --color-card-foreground: oklch(13% 0.01 250);
-  --color-muted: oklch(96.5% 0.002 250);
-  --color-muted-foreground: oklch(45% 0.02 250);
-  --color-primary: oklch(24% 0.02 250);
-  --color-primary-foreground: oklch(98% 0.002 250);
-  --color-secondary: oklch(96.5% 0.002 250);
-  --color-secondary-foreground: oklch(20% 0.01 250);
-  --color-accent: oklch(96.5% 0.002 250);
-  --color-accent-foreground: oklch(20% 0.01 250);
-  --color-destructive: oklch(55% 0.22 27);
-  --color-destructive-foreground: oklch(98% 0 0);
-  --color-border: oklch(91% 0.005 250);
-  --color-input: oklch(91% 0.005 250);
-  /* focus halos are BANNED (they render box-shadow): focus uses outline */
+/* ═══════════════════════════════════════════════════════════════════════
+   JUTA GHOR DESIGN TOKENS — flat design system, ZERO SHADOWS.
+   Depth comes exclusively from 1px borders, tonal surfaces,
+   spacing and contrast. All shadow-family utilities map to "none".
+   ═══════════════════════════════════════════════════════════════════════ */
 
-  --radius-tile: 0.5rem;
+@theme {
+  /* ── Neutral scale (near-white → near-black) ─────────────────────── */
+  --color-neutral-50: oklch(98.5% 0.002 260);
+  --color-neutral-100: oklch(96.5% 0.002 260);
+  --color-neutral-200: oklch(91% 0.004 260);
+  --color-neutral-300: oklch(84% 0.005 260);
+  --color-neutral-400: oklch(70% 0.008 260);
+  --color-neutral-500: oklch(58% 0.01 260);
+  --color-neutral-600: oklch(46% 0.012 260);
+  --color-neutral-700: oklch(36% 0.014 260);
+  --color-neutral-800: oklch(26% 0.016 260);
+  --color-neutral-900: oklch(19% 0.018 260);
+  --color-neutral-950: oklch(13% 0.02 260);
+
+  /* ── Accent — confident amber-orange, modern footwear energy ────── */
+  --color-accent-50: oklch(97.5% 0.02 75);
+  --color-accent-100: oklch(93% 0.05 75);
+  --color-accent-200: oklch(87% 0.09 75);
+  --color-accent-300: oklch(80% 0.13 75);
+  --color-accent-400: oklch(73% 0.17 75);
+  --color-accent-500: oklch(67% 0.19 75);
+  --color-accent-600: oklch(60% 0.185 70); /* primary brand accent */
+  --color-accent-700: oklch(52% 0.17 65);
+  --color-accent-800: oklch(44% 0.15 65);
+  --color-accent-900: oklch(36% 0.13 65);
+
+  /* ── Semantic colors ─────────────────────────────────────────────── */
+  --color-success-50: oklch(97% 0.02 155);
+  --color-success-100: oklch(93% 0.05 155);
+  --color-success-500: oklch(62% 0.15 155);
+  --color-success-600: oklch(54% 0.145 155);
+  --color-success-700: oklch(45% 0.12 155);
+
+  --color-warning-50: oklch(97% 0.03 85);
+  --color-warning-100: oklch(93% 0.06 85);
+  --color-warning-500: oklch(74% 0.14 80);
+  --color-warning-600: oklch(64% 0.14 75);
+  --color-warning-700: oklch(52% 0.12 70);
+
+  --color-danger-50: oklch(96% 0.02 25);
+  --color-danger-100: oklch(92% 0.05 25);
+  --color-danger-300: oklch(80% 0.11 25);
+  --color-danger-500: oklch(60% 0.2 25);
+  --color-danger-600: oklch(53% 0.19 25);
+  --color-danger-700: oklch(45% 0.17 25);
+
+  --color-info-50: oklch(96% 0.02 250);
+  --color-info-100: oklch(92% 0.04 250);
+  --color-info-500: oklch(58% 0.14 250);
+  --color-info-600: oklch(50% 0.13 250);
+  --color-info-700: oklch(42% 0.11 250);
+
+  /* ── Surface / border / text (light defaults) ────────────────────── */
+  --color-surface: var(--color-neutral-50);
+  --color-surface-muted: var(--color-neutral-100);
+  --color-surface-raised: white;
+  --color-surface-inset: var(--color-neutral-100);
+  --color-border: var(--color-neutral-200);
+  --color-border-strong: var(--color-neutral-400);
+  --color-text: var(--color-neutral-950);
+  --color-text-muted: var(--color-neutral-500);
+  --color-text-on-accent: oklch(99% 0.01 75);
+
+  /* Aliases used by existing app chrome (kept stable) */
+  --color-background: var(--color-neutral-50);
+  --color-foreground: var(--color-neutral-950);
+  --color-card: var(--color-surface-raised);
+  --color-card-foreground: var(--color-neutral-950);
+  --color-muted: var(--color-surface-muted);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-primary: var(--color-accent-600);
+  --color-primary-foreground: var(--color-text-on-accent);
+  --color-secondary: var(--color-surface-muted);
+  --color-secondary-foreground: var(--color-neutral-950);
+  --color-accent-foreground: var(--color-neutral-950);
+  --color-destructive: var(--color-danger-600);
+  --color-destructive-foreground: oklch(99% 0 0);
+  --color-input: var(--color-border);
+
+  /* ── Type scale — fluid clamp(), Bangla-friendly line-heights ────── */
+  /* Bangla glyphs stack tall + hang below baseline: generous leading. */
+  --text-display: clamp(2.5rem, 1.7rem + 3.4vw, 4.25rem);
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 700;
+
+  --text-h1: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 600;
+
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 600;
+
+  --text-h4: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --text-h4--line-height: 1.35;
+  --text-h4--letter-spacing: -0.01em;
+  --text-h4--font-weight: 600;
+
+  --text-body-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.2rem);
+  --text-body-lg--line-height: 1.7; /* roomy for Bangla conjuncts */
+  --text-body-lg--letter-spacing: 0em;
+
+  --text-body: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  --text-body--line-height: 1.7;
+  --text-body--letter-spacing: 0em;
+
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.6;
+  --text-body-sm--letter-spacing: 0.005em;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.55;
+  --text-caption--letter-spacing: 0.01em;
+
+  --text-overline: 0.75rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.08em;
+  --text-overline--font-weight: 600;
+
+  /* ── Font families ───────────────────────────────────────────────── */
+  --font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
+  --font-bangla: var(--font-hind-siliguri), var(--font-inter), system-ui, sans-serif;
+
+  /* ── Spacing scale — 4px grid ────────────────────────────────────── */
+  --spacing: 0.25rem; /* 1 = 4px, 2 = 8px, 4 = 16px, 8 = 32px … */
+  --spacing-gutter: 1rem;
+  --spacing-section: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+
+  /* ── Radius scale ────────────────────────────────────────────────── */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-tile: 0.75rem; /* legacy alias in use */
   --radius-card: 0.75rem;
   --radius-pill: 999px;
 
-  --font-sans: var(--font-inter), var(--font-hind-siliguri), system-ui, sans-serif;
-  --font-bangla: var(--font-hind-siliguri), var(--font-inter), system-ui, sans-serif;
+  /* ── Z-index scale ───────────────────────────────────────────────── */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-drawer: 300;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-toast: 700;
+  --z-tooltip: 800;
+  --z-max: 900;
+
+  /* ── ZERO-SHADOW mapping (master rule) ────────────────────────────── */
+  /* Kill every Tailwind shadow/ring/drop-shadow utility at the token
+     level so they CANNOT render even if typed by mistake. */
+  --shadow-2xs: 0 0 #0000;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
+  --shadow-3xl: 0 0 #0000;
+  --shadow-inner: inset 0 0 #0000;
+  --inset-shadow-2xs: 0 0 #0000;
+  --inset-shadow-xs: 0 0 #0000;
+  --inset-shadow-sm: 0 0 #0000;
+  --inset-shadow-md: 0 0 #0000;
+  --inset-shadow-lg: 0 0 #0000;
+  --inset-ring: 0 0 #0000;
+  --inset-ring-color: 0 0 #0000;
+  --ring-width: 0px;
+  --ring-color: transparent;
+  --ring-offset-width: 0px;
+  --ring-offset-color: transparent;
+  --shadow-color: transparent;
+  --drop-shadow-sm: 0 0 #0000;
+  --drop-shadow-md: 0 0 #0000;
+  --drop-shadow-lg: 0 0 #0000;
+  --drop-shadow-xl: 0 0 #0000;
+  --drop-shadow-2xl: 0 0 #0000;
+}
+
+/* ═══════════════════════ DARK MODE (system) ═══════════════════════ */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --color-surface: oklch(17% 0.012 260);
+    --color-surface-muted: oklch(22% 0.014 260);
+    --color-surface-raised: oklch(14% 0.01 260);
+    --color-surface-inset: oklch(24% 0.016 260);
+    --color-border: oklch(30% 0.016 260);
+    --color-border-strong: oklch(44% 0.02 260);
+    --color-text: oklch(95% 0.004 260);
+    --color-text-muted: oklch(68% 0.012 260);
+    --color-text-on-accent: oklch(15% 0.04 70);
+
+    --color-background: oklch(17% 0.012 260);
+    --color-foreground: oklch(95% 0.004 260);
+    --color-card: oklch(14% 0.01 260);
+    --color-card-foreground: oklch(95% 0.004 260);
+    --color-muted: oklch(22% 0.014 260);
+    --color-muted-foreground: oklch(68% 0.012 260);
+    --color-primary: var(--color-accent-400);
+    --color-primary-foreground: oklch(15% 0.04 70);
+    --color-secondary: oklch(22% 0.014 260);
+    --color-secondary-foreground: oklch(95% 0.004 260);
+    --color-accent-foreground: oklch(95% 0.004 260);
+    --color-destructive: var(--color-danger-300);
+    --color-destructive-foreground: oklch(15% 0.02 25);
+    --color-input: oklch(30% 0.016 260);
+  }
+}
+
+/* ═══════════════ Class-based dark mode (`.dark`) — design page toggle ═══ */
+.dark {
+  --color-surface: oklch(17% 0.012 260);
+  --color-surface-muted: oklch(22% 0.014 260);
+  --color-surface-raised: oklch(14% 0.01 260);
+  --color-surface-inset: oklch(24% 0.016 260);
+  --color-border: oklch(30% 0.016 260);
+  --color-border-strong: oklch(44% 0.02 260);
+  --color-text: oklch(95% 0.004 260);
+  --color-text-muted: oklch(68% 0.012 260);
+  --color-text-on-accent: oklch(15% 0.04 70);
+
+  --color-background: oklch(17% 0.012 260);
+  --color-foreground: oklch(95% 0.004 260);
+  --color-card: oklch(14% 0.01 260);
+  --color-card-foreground: oklch(95% 0.004 260);
+  --color-muted: oklch(22% 0.014 260);
+  --color-muted-foreground: oklch(68% 0.012 260);
+  --color-primary: var(--color-accent-400);
+  --color-primary-foreground: oklch(15% 0.04 70);
+  --color-secondary: oklch(22% 0.014 260);
+  --color-secondary-foreground: oklch(95% 0.004 260);
+  --color-accent-foreground: oklch(95% 0.004 260);
+  --color-destructive: var(--color-danger-300);
+  --color-destructive-foreground: oklch(15% 0.02 25);
+  --color-input: oklch(30% 0.016 260);
 }
 
 @layer base {
@@ -42,20 +262,56 @@
   body {
     background: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  /* Focus states: CSS outline with offset — NEVER box-shadow/ring */
+  /* Bangla script blocks get script-aware family via utility class */
+  .font-bangla {
+    font-family: var(--font-bangla);
+  }
+  /* Focus: CSS outline with offset — NEVER box-shadow/ring */
   :focus-visible {
-    outline: 2px solid var(--color-foreground);
+    outline: 2px solid var(--color-accent-600);
     outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: var(--color-accent-400);
   }
 }
 
 @layer utilities {
-  /* Stronger focus treatment for primary controls (still flat) */
   .focus-flat {
-    outline: 2px solid var(--color-foreground);
+    outline: 2px solid var(--color-accent-600);
     outline-offset: 2px;
+  }
+  .focus-flat-inset {
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: -2px;
+  }
+  .bg-surface {
+    background-color: var(--color-surface);
+  }
+  .bg-surface-muted {
+    background-color: var(--color-surface-muted);
+  }
+  .bg-surface-raised {
+    background-color: var(--color-surface-raised);
+  }
+  .bg-surface-inset {
+    background-color: var(--color-surface-inset);
+  }
+  .text-body-c {
+    color: var(--color-text);
+  }
+  .text-muted-c {
+    color: var(--color-text-muted);
+  }
+  .border-flat {
+    border-color: var(--color-border);
+  }
+  .border-flat-strong {
+    border-color: var(--color-border-strong);
   }
 }
 
@@ -67,30 +323,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Dark mode: tonal surfaces, no shadows */
-.dark body {
-  background: var(--color-background);
-}
-@media (prefers-color-scheme: dark) {
-  @layer base {
-    :root:not(.light) {
-      --color-background: oklch(18% 0.005 250);
-      --color-foreground: oklch(96% 0.002 250);
-      --color-card: oklch(21% 0.005 250);
-      --color-card-foreground: oklch(96% 0.002 250);
-      --color-muted: oklch(26% 0.005 250);
-      --color-muted-foreground: oklch(68% 0.01 250);
-      --color-primary: oklch(96% 0.002 250);
-      --color-primary-foreground: oklch(15% 0.01 250);
-      --color-secondary: oklch(26% 0.005 250);
-      --color-secondary-foreground: oklch(96% 0.002 250);
-      --color-accent: oklch(26% 0.005 250);
-      --color-accent-foreground: oklch(96% 0.002 250);
-      --color-border: oklch(32% 0.005 250);
-      --color-input: oklch(32% 0.005 250);
-    }
   }
 }

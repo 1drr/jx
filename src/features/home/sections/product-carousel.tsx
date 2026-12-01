@@ -74,7 +74,7 @@ export async function ProductCarousel({ config, locale }: SectionComponentProps)
 	);
 }
 
-export function ProductCarouselSkeleton({ layout }: { layout?: string }) {
+export function ProductCarouselSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
 			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">

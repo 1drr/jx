@@ -7,7 +7,6 @@ import {
 } from "@/lib/db/repos/content";
 import { SECTION_DEFS, type SectionFieldDef, type SectionType } from "@/features/home/sections/registry-types";
 import {
-	deleteHomepageSectionAction,
 	discardHomepageSectionDraftAction,
 	publishHomepageSectionAction,
 	restoreHomepageSectionVersionAction,
@@ -17,7 +16,7 @@ import { ImageField } from "@/components/admin/image-field";
 import { getAdminSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { saveHomepageSectionAction } from "@/lib/auth/content-actions";
-import type { Locale } from "@/i18n/routing";
+import { Link, type Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 
@@ -158,12 +157,12 @@ export default async function HomepageSectionEditor({
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<a
+					<Link
 						href="/admin/homepage"
 						className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
 					>
 						← {bn ? "বিল্ডার" : "Builder"}
-					</a>
+					</Link>
 					<PreviewLinkButton locale={locale} />
 				</div>
 			</header>

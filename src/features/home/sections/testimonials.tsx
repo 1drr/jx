@@ -1,4 +1,3 @@
-import { getTranslations } from "next-intl/server";
 import { Quote } from "lucide-react";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { pick } from "./registry-types";

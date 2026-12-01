@@ -28,8 +28,6 @@ import {
 	discardSectionDraft,
 	getPage,
 	getPageBySlug,
-	getSection,
-	listAllSections,
 	listNavItems,
 	publishPage,
 	publishSection,
@@ -645,7 +643,7 @@ export async function saveProductPriceAction(
 
 export async function purgeAllCachesAction(
 	_prev: ActionState,
-	formData: FormData,
+	_formData: FormData,
 ): Promise<ActionState> {
 	try {
 		const session = await require("settings:manage");
@@ -655,8 +653,6 @@ export async function purgeAllCachesAction(
 			.from(homepageSections)
 			.orderBy(asc(homepageSections.sort))
 			.all();
-		const pages = await listAllSections(db); // page tags come from content_pages below
-		void pages;
 		const pageRows = await db.select({ slug: contentPages.slug }).from(contentPages).all();
 		const tags = [
 			TAGS.homepage,

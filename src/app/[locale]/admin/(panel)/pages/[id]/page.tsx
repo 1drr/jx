@@ -16,7 +16,7 @@ import {
 import { ActionForm, PreviewLinkButton } from "@/components/admin/action-form";
 import { getAdminSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
-import type { Locale } from "@/i18n/routing";
+import { Link, type Locale } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 
@@ -67,9 +67,9 @@ export default async function AdminPageEditor({
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<a href="/admin/pages" className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted">
+					<Link href="/admin/pages" className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted">
 						← {bn ? "পেজ লিস্ট" : "Pages"}
-					</a>
+					</Link>
 					<PreviewLinkButton locale={locale} path={page.slug} />
 				</div>
 			</header>

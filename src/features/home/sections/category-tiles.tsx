@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { MediaImage } from "@/components/media/media-image";
 import { Link } from "@/i18n/routing";

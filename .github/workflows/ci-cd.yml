@@ -1,0 +1,201 @@
+name: CI/CD
+
+# Push to main → quality + e2e gates → automatic deploy to Cloudflare
+# Workers (production, jxshoes.intactic.tech). PRs run the gates only.
+# Public repo → GitHub-hosted runners have no minutes limit.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Least privilege: jobs only need to read the code.
+permissions:
+  contents: read
+
+# One run per ref; supersede queued PR runs, but never cancel a running
+# deploy pipeline (cancel only for pull_request events).
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  quality:
+    name: Quality — typecheck · lint · no-shadow · unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # ESLint + the flat-design guard (scripts/check-no-shadows.mjs):
+      # fails the build if any box-shadow/text-shadow sneaks into the UI.
+      - name: Lint (ESLint + no-shadow guard)
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+  e2e:
+    name: E2E — storefront + zero-deploy (<5s)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Apply local D1 migrations
+        run: npx wrangler d1 migrations apply DB --local -y
+
+      # Idempotent seed (fresh, throwaway local database — production data
+      # is never touched by CI).
+      - name: Seed local database
+        run: npm run db:seed
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_E2E_PASSWORD }}
+
+      - name: Cache Next build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build worker bundle
+        run: npx opennextjs-cloudflare build
+
+      # Runs the real OpenNext worker (D1/R2/KV via miniflare) — the same
+      # runtime that serves production.
+      - name: Start preview server
+        run: |
+          nohup npx opennextjs-cloudflare preview > preview.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8787/api/health > /dev/null; then
+              echo "preview ready (attempt $i)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::preview server did not become healthy"
+          tail -n 60 preview.log
+          exit 1
+
+      # Asserts the architecture guarantee: admin edits are live on the
+      # storefront within 5 seconds — no rebuild, no deploy.
+      - name: Run end-to-end tests
+        run: E2E_BASE_URL=http://localhost:8787 npx playwright test --reporter=line
+
+      - name: Upload test artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts-${{ github.run_id }}
+          path: |
+            test-results/
+            playwright-report/
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  deploy:
+    name: Deploy → production (jxshoes.intactic.tech)
+    needs: [quality, e2e]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Next build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+
+      - name: Build worker bundle
+        run: npx opennextjs-cloudflare build
+
+      # Schema changes ship with code; content/data live in D1 and are
+      # never reset by a deploy.
+      - name: Apply D1 migrations (remote)
+        run: npx wrangler d1 migrations apply DB --remote --env production -y
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy Worker
+        run: npx wrangler deploy --env production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Stamp deployed version (admin health page)
+        run: |
+          npx wrangler d1 execute DB --env production --remote -y \
+            --command "INSERT INTO settings (key, value, updated_at) VALUES ('app_version', '${GITHUB_SHA::7}', strftime('%s','now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke test (production)
+        run: |
+          ok=0
+          for i in 1 2 3 4 5; do
+            code_health=$(curl -s -o /dev/null -w '%{http_code}' https://jxshoes.intactic.tech/api/health)
+            code_home=$(curl -s -o /dev/null -w '%{http_code}' https://jxshoes.intactic.tech/)
+            if [ "$code_health" = "200" ] && [ "$code_home" = "200" ]; then
+              ok=1
+              echo "production healthy (attempt $i)"
+              break
+            fi
+            echo "attempt $i: health=$code_health home=$code_home — retrying"
+            sleep 10
+          done
+          if [ "$ok" != "1" ]; then
+            echo "::error::production smoke test failed"
+            exit 1
+          fi
+
+      - name: Job summary
+        run: |
+          {
+            echo "## 🚀 Deployed to production"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Version | \`${GITHUB_SHA::7}\` |"
+            echo "| Storefront | https://jxshoes.intactic.tech |"
+            echo "| Admin | https://jxshoes.intactic.tech/admin/login |"
+            echo "| D1 migrations | applied (remote) |"
+          } >> "$GITHUB_STEP_SUMMARY"

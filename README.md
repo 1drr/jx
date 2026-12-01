@@ -1,5 +1,9 @@
 # Juta Ghor — জুতা ঘর (Shoe Store)
 
+[![CI/CD](https://github.com/1drr/jx/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/1drr/jx/actions/workflows/ci-cd.yml)
+[![Live](https://img.shields.io/badge/live-jxshoes.intactic.tech-b3641c)](https://jxshoes.intactic.tech)
+[![Design](https://img.shields.io/badge/design-flat%20%C2%B7%20zero%20shadows-111111)](#)
+
 Production-grade e-commerce for a single shoe shop on **Cloudflare Workers**:
 storefront at `/` (Bangla default, English switchable) and admin panel at `/admin`.
 Products have **color × size variants** (own SKU, stock, optional price) in BDT (৳).

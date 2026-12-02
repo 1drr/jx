@@ -52,7 +52,7 @@ export const getNewArrivals = cache(async (): Promise<ProductCard[]> => {
 
 /**
  * Section product slice for a Homepage Builder source string:
- * newest | featured | sale | category:<slug>.
+ * newest | featured | sale | gender:<g> | category:<slug>.
  */
 export const getSectionProducts = cache(
 	async (source: string, limit: number): Promise<ProductCard[]> => {
@@ -66,6 +66,9 @@ export const getSectionProducts = cache(
 			} else if (source === "sale") {
 				filters.sort = "newest";
 				filters.onSaleOnly = true;
+			} else if (source.startsWith("gender:")) {
+				filters.sort = "featured";
+				filters.gender = source.slice("gender:".length) as "men" | "women" | "kids";
 			} else if (source.startsWith("category:")) {
 				filters.sort = "newest";
 				filters.categorySlug = source.slice("category:".length);

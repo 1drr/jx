@@ -37,6 +37,7 @@ export async function ProductCarousel({ config, locale }: SectionComponentProps)
 	const viewAllHrefFor = (src: string) =>
 		src === "featured" ? "/products?sort=featured"
 		: src === "sale" ? "/products?sale=1"
+		: src.startsWith("gender:") ? `/products?gender=${src.slice(7)}`
 		: src.startsWith("category:") ? `/products?category=${src.slice(9)}`
 		: "/products?sort=newest";
 
@@ -52,7 +53,20 @@ export async function ProductCarousel({ config, locale }: SectionComponentProps)
 		const productsPerTab = await Promise.all(
 			groups.map(({ source: src, limit: l }) => getSectionProducts(src, l)),
 		);
-		if (productsPerTab.every((items) => items.length === 0)) return null;
+		let active = groups.map((g, i) => ({
+			label: g.label,
+			products: productsPerTab[i] ?? [],
+			viewAllHref: viewAllHrefFor(g.source),
+		}));
+		if (active.every((g) => g.products.length === 0)) {
+			// Config drift guard: every tab source came up empty (e.g. the
+			// section was configured against categories that no longer exist) —
+			// fall back to the base source instead of dropping the section.
+			active = [
+				{ label: "", products: await getSectionProducts(source, limit), viewAllHref: viewAllHrefFor(source) },
+			];
+		}
+		if (active.every((g) => g.products.length === 0)) return null;
 		return (
 			<section className="border-b" aria-label={title}>
 				<div className="container-x py-8 md:py-12">
@@ -70,12 +84,7 @@ export async function ProductCarousel({ config, locale }: SectionComponentProps)
 						</Link>
 					</div>
 					<CarouselTabs
-						tabs={groups.map((g, i) => ({
-							label: g.label,
-							products: productsPerTab[i] ?? [],
-							layout,
-							viewAllHref: viewAllHrefFor(g.source),
-						}))}
+						tabs={active.map((g) => ({ ...g, layout }))}
 					/>
 				</div>
 			</section>

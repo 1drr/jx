@@ -108,6 +108,16 @@ jobs:
           tail -n 60 preview.log
           exit 1
 
+      # Warm the first full storefront render: the home page streams a dozen
+      # sections and a cold worker can take 10s+ — without this the first
+      # e2e assertions race the stream even though everything is healthy.
+      - name: Warm first render
+        run: |
+          for p in / /en /en/products; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8787$p")
+            echo "warmed $p → $code"
+          done
+
       # Asserts the architecture guarantee: admin edits are live on the
       # storefront within 5 seconds — no rebuild, no deploy.
       - name: Run end-to-end tests

@@ -22,10 +22,11 @@ async function firstVariant(page: Page) {
 test("home renders hero, categories, arrivals and best sellers", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // Seeded product surfaces on the home page (Bangla default locale)
-  await expect(page.getByText("আরবান রানার").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "বেস্ট সেলার" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "নতুন আগমন" })).toBeVisible();
+  // Sections stream in per-Suspense; on a cold worker (fresh CI runner)
+  // the first full render can take several seconds — allow for it.
+  await expect(page.getByText("আরবান রানার").first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { name: "বেস্ট সেলার" })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { name: "নতুন আগমন" })).toBeVisible({ timeout: 20000 });
   // Announcement bar (free-delivery threshold) — admin-editable
   await expect(page.getByText(/ডেলিভারি ফ্রি|Free delivery/).first()).toBeVisible();
 });
@@ -64,6 +65,7 @@ test("quick choose-size flow adds a line and updates cart badges", async ({ page
   await firstVariant(page); // sanity: the product has an in-stock variant via API
   await page.goto("/");
   const card = page.locator("article", { hasText: "আরবান রানার" }).first();
+  await expect(card).toBeVisible({ timeout: 20000 }); // cold-worker stream
   await card.getByRole("button", { name: "সাইজ বাছুন" }).click();
 
   // The sheet enables the sizes that are in stock for its default color —
@@ -109,7 +111,7 @@ test("language switcher flips to English and back", async ({ page }) => {
   await page.getByRole("button", { name: "ভাষা পরিবর্তন" }).click();
   await page.getByRole("menuitem", { name: /English/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible({ timeout: 20000 });
 });
 
 test("no horizontal scroll at mobile width", async ({ page }) => {

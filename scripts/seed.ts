@@ -612,9 +612,9 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
     type: "promo_tiles",
     config: {
       tiles: [
-        { titleBn: "মেন", titleEn: "Men", href: "/products?category=men", imageKey: "categories/men.webp" },
-        { titleBn: "উমেন", titleEn: "Women", href: "/products?category=women", imageKey: "categories/women.webp" },
-        { titleBn: "কিডস", titleEn: "Kids", href: "/products?category=kids", imageKey: "categories/kids.webp" },
+        { titleBn: "মেন", titleEn: "Men", href: "/products?gender=men", imageKey: "categories/men.webp" },
+        { titleBn: "উমেন", titleEn: "Women", href: "/products?gender=women", imageKey: "categories/women.webp" },
+        { titleBn: "কিডস", titleEn: "Kids", href: "/products?gender=kids", imageKey: "categories/kids.webp" },
         { titleBn: "সেল", titleEn: "Sale", href: "/products?sale=1", imageKey: "content/look2.webp" },
       ],
     },
@@ -654,9 +654,9 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
       titleBn: "বেস্ট সেলার", titleEn: "Best sellers",
       source: "featured", layout: "grid", limit: 8,
       tabs: [
-        { labelBn: "মেন", labelEn: "Men", source: "category:men", limit: 8 },
-        { labelBn: "উমেন", labelEn: "Women", source: "category:women", limit: 8 },
-        { labelBn: "কিডস", labelEn: "Kids", source: "category:kids", limit: 8 },
+        { labelBn: "মেন", labelEn: "Men", source: "gender:men", limit: 8 },
+        { labelBn: "উমেন", labelEn: "Women", source: "gender:women", limit: 8 },
+        { labelBn: "কিডস", labelEn: "Kids", source: "gender:kids", limit: 8 },
       ],
     },
   },

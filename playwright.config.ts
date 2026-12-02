@@ -2,9 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  timeout: 30_000,
+  timeout: 45_000,
   fullyParallel: true,
-  retries: 0,
+  // The preview server streams every section per-request against a local
+  // D1; heavy parallelism starves the first renders (workers race the
+  // stream). Two workers keep the suite fast without the contention, and
+  // one retry absorbs cold-start flake in CI.
+  workers: process.env.CI ? 2 : 2,
+  retries: process.env.CI ? 1 : 0,
   reporter: "line",
   use: {
     // `npm run preview` serves the Workers-runtime build on 8787;

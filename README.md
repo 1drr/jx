@@ -132,6 +132,18 @@ Depth comes only from 1px borders, tonal surfaces, spacing and contrast.
 Focus states use `outline` + `outline-offset`. Verified in the browser: 0 of 73
 rendered elements had any shadow computed style.
 
+## Theming: light is the default
+
+`:root` in `globals.css` holds the LIGHT tokens; dark tokens live under the
+`.dark` class selector only — there is no `prefers-color-scheme` media query,
+so the OS dark preference is ignored (enableSystem=false). The root layout
+resolves the theme on the SERVER — visitor's cookie (`theme`, written by the
+toggles in the storefront header/drawer and the admin header) → owner default
+(`default_theme` setting, Admin → Settings & Theme, zero-deploy) → light —
+and renders `class`/`data-theme`/`color-scheme` on `<html>`: no flash of
+wrong theme. Covered by `tests/e2e/theme-default.spec.ts` (runs with
+`colorScheme: "dark"` to emulate the dark-OS incognito check).
+
 ## Bindings access rule
 
 All binding access goes through `src/lib/env.ts` → `getCloudflareContext()`

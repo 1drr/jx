@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Section } from "@/features/design-system/section";
-import { ThemeToggle } from "@/features/design-system/theme-toggle";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
+import { getCurrentThemePref } from "@/lib/theme/server";
+import type { ThemePref } from "@/lib/theme/theme";
 import { BadgesChipsDemo, ButtonsDemo, SkeletonsDemo, TabsAccordionDemo } from "@/features/design-system/demos-core";
 import { FormControlsDemo, OverlaysDemo } from "@/features/design-system/demos-forms";
 import { DialogSheetDemo, EmptyStateDemo, ToastsDemo } from "@/features/design-system/demos-overlays";
@@ -17,7 +19,7 @@ export const metadata: Metadata = {
  * DEV-ONLY component gallery. Rendered as 404 in production builds
  * (see the wrapper below) so it never ships.
  */
-function DesignSystemContent() {
+function DesignSystemContent({ themePref }: { themePref: ThemePref }) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10">
       <header className="flex flex-col gap-4 border-b border-border pb-10 sm:flex-row sm:items-end sm:justify-between">
@@ -30,7 +32,10 @@ function DesignSystemContent() {
             resize the viewport to see mobile layouts.
           </p>
         </div>
-        <ThemeToggle />
+        <ThemeToggle
+          initial={themePref}
+          labels={{ toDark: "Dark mode", toLight: "Light mode" }}
+        />
       </header>
 
       <Section
@@ -114,5 +119,6 @@ function DesignSystemContent() {
 /** Page entry: renders the gallery only in local development. */
 export default async function DesignSystemPage() {
   if (process.env.NODE_ENV !== "development") notFound();
-  return <DesignSystemContent />;
+  const themePref = await getCurrentThemePref();
+  return <DesignSystemContent themePref={themePref} />;
 }

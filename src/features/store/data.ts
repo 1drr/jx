@@ -129,6 +129,7 @@ export const getTheme = cache(async (): Promise<ThemeSettings> => {
 			font,
 			logoMediaKey: str(raw["logo_media_key"]) || null,
 			faviconMediaKey: str(raw["favicon_media_key"]) || null,
+			defaultTheme: raw["default_theme"] === "dark" ? "dark" : "light",
 		};
 	});
 });

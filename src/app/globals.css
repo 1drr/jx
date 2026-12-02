@@ -196,37 +196,11 @@
   --drop-shadow-2xl: 0 0 #0000;
 }
 
-/* ═══════════════════════ DARK MODE (system) ═══════════════════════ */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --color-surface: oklch(17% 0.012 260);
-    --color-surface-muted: oklch(22% 0.014 260);
-    --color-surface-raised: oklch(14% 0.01 260);
-    --color-surface-inset: oklch(24% 0.016 260);
-    --color-border: oklch(30% 0.016 260);
-    --color-border-strong: oklch(44% 0.02 260);
-    --color-text: oklch(95% 0.004 260);
-    --color-text-muted: oklch(68% 0.012 260);
-    --color-text-on-accent: oklch(15% 0.04 70);
-
-    --color-background: oklch(17% 0.012 260);
-    --color-foreground: oklch(95% 0.004 260);
-    --color-card: oklch(14% 0.01 260);
-    --color-card-foreground: oklch(95% 0.004 260);
-    --color-muted: oklch(22% 0.014 260);
-    --color-muted-foreground: oklch(68% 0.012 260);
-    --color-primary: var(--color-accent-400);
-    --color-primary-foreground: oklch(15% 0.04 70);
-    --color-secondary: oklch(22% 0.014 260);
-    --color-secondary-foreground: oklch(95% 0.004 260);
-    --color-accent-foreground: oklch(95% 0.004 260);
-    --color-destructive: var(--color-danger-300);
-    --color-destructive-foreground: oklch(15% 0.02 25);
-    --color-input: oklch(30% 0.016 260);
-  }
-}
-
-/* ═══════════════ Class-based dark mode (`.dark`) — design page toggle ═══ */
+/* ═══════════════ Class-based dark mode (`.dark` on <html>) ═══════════════
+   The ROOT LAYOUT sets the class/data-theme on the server from the
+   visitor's cookie choice (or the owner-configured default, light). There
+   is deliberately NO prefers-color-scheme media query: the OS preference
+   never decides — light is the default everywhere. */
 .dark {
   --color-surface: oklch(17% 0.012 260);
   --color-surface-muted: oklch(22% 0.014 260);
@@ -259,7 +233,11 @@
     border-color: var(--color-border);
   }
   html {
-    color-scheme: light dark;
+    /* Light is the default; .dark (set server-side) opts into dark chrome. */
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
   body {
     background: var(--color-background);

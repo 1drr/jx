@@ -198,6 +198,20 @@ export default async function AdminSettingsPage({
 								</select>
 							</div>
 						</div>
+						<div className="grid gap-1">
+							<label htmlFor="t-default-theme" className="text-caption font-semibold text-muted-c">
+								{bn ? "ডিফল্ট থিম (নতুন ভিজিটর)" : "Default theme (new visitors)"}
+							</label>
+							<select id="t-default-theme" name="defaultTheme" defaultValue={theme.defaultTheme} className={inputClass}>
+								<option value="light">{bn ? "লাইট (ডিফল্ট)" : "Light (default)"}</option>
+								<option value="dark">{bn ? "ডার্ক" : "Dark"}</option>
+							</select>
+							<p className="text-caption text-muted-c">
+								{bn
+									? "OS-এর ডার্ক পছন্দ উপেক্ষা করা হয়; যে ভিজিটর নিজে টগল করেছে, তার পছন্দ এই ডিফল্টকে ওভাররাইড করবে (কুকিতে সংরক্ষিত)।"
+									: "The OS dark preference is ignored; a visitor's own toggle choice (stored in a cookie) always overrides this default."}
+							</p>
+						</div>
 						<div className="grid gap-4 sm:grid-cols-2">
 							<ImageField name="logoMediaKey" label={bn ? "লোগো (R2 কী)" : "Logo (R2 key)"} initialKey={theme.logoMediaKey} />
 							<ImageField name="faviconMediaKey" label={bn ? "ফেভিকন (R2 কী)" : "Favicon (R2 key)"} initialKey={theme.faviconMediaKey} />

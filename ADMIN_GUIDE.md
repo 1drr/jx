@@ -20,7 +20,7 @@ storefront reflects the change on the very next request — measured at
 | **Navigation** (`/admin/navigation`) | Header and footer menu items (labels bn/en, links, order, visibility) | `nav_items` table |
 | **Products** (`/admin/products`) | Prices (price + compare-at), images (upload → R2), variants, colors, sizes, stock, featured flags, categories, brands | catalog tables |
 | **Settings** (`/admin/settings`) | Shop name, **announcement bar** (text + on/off), contact info, WhatsApp, socials, payment instructions, footer about text, **SEO defaults**, free-delivery threshold | `settings` table |
-| **Theme** (`/admin/settings` → Brand theme) | Accent color (WCAG AA contrast validated before save), corner-radius preset, font (allow-list), logo, favicon | `settings` table → injected as CSS variables at request time |
+| **Theme** (`/admin/settings` → Brand theme) | Accent color (WCAG AA contrast validated before save), corner-radius preset, font (allow-list), **default theme (light/dark)**, logo, favicon | `settings` table → injected as CSS variables at request time |
 | **Coupons, shipping zones** | Discount codes, delivery pricing | catalog tables |
 | **Images** | Uploads go straight to R2 with unique keys; replacing an image changes its key, so the CDN never serves a stale file | R2 |
 

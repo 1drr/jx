@@ -569,10 +569,13 @@ export async function saveThemeSettingsAction(
 		}
 		if (!RADIUS_ALLOWLIST.some((r) => r.id === radius)) return fail("bad_radius");
 		if (!FONT_ALLOWLIST.some((f) => f.id === font)) return fail("bad_font");
+		const defaultTheme = String(formData.get("defaultTheme") ?? "light");
+		if (defaultTheme !== "light" && defaultTheme !== "dark") return fail("bad_default_theme");
 		const db = await getDb();
 		await setSetting(db, "theme_accent_hex", accentHex);
 		await setSetting(db, "theme_radius", radius);
 		await setSetting(db, "theme_font", font);
+		await setSetting(db, "default_theme", defaultTheme);
 		await setSetting(db, "logo_media_key", String(formData.get("logoMediaKey") ?? "").trim());
 		await setSetting(db, "favicon_media_key", String(formData.get("faviconMediaKey") ?? "").trim());
 		await writeAuditLog(db, {
@@ -580,7 +583,7 @@ export async function saveThemeSettingsAction(
 			action: "theme.updated",
 			entity: "settings",
 			entityId: "theme",
-			diffJson: JSON.stringify({ accent: [null, accentHex], radius: [null, radius], font: [null, font] }),
+			diffJson: JSON.stringify({ accent: [null, accentHex], radius: [null, radius], font: [null, font], defaultTheme: [null, defaultTheme] }),
 		});
 		await revalidateContent([TAGS.settings, TAGS.homepage]);
 		revalidatePath("/admin/settings");

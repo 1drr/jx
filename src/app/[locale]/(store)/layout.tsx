@@ -11,6 +11,7 @@ import { StoreHeader } from "@/features/store/header/store-header";
 import { BottomNav } from "@/features/store/nav/bottom-nav";
 import { getNavLinks, getStoreSettings, getTheme } from "@/features/store/data";
 import { getHomeCategories, getNewArrivals } from "@/features/home/queries";
+import { getCurrentThemePref } from "@/lib/theme/server";
 import { themeCss } from "@/lib/theme/theme";
 import { routing, type Locale } from "@/i18n/routing";
 
@@ -45,9 +46,26 @@ export async function generateMetadata({
 	const { locale } = await params;
 	const settings = await getStoreSettings();
 	const bn = locale === "bn";
+	const title = bn ? settings.seoTitleBn : settings.seoTitleEn;
+	const description = bn ? settings.seoDescriptionBn : settings.seoDescriptionEn;
 	return {
-		title: bn ? settings.seoTitleBn : settings.seoTitleEn,
-		description: bn ? settings.seoDescriptionBn : settings.seoDescriptionEn,
+		title,
+		description,
+		// Theme-neutral brand photo; OG image regardless of visitor theme.
+		openGraph: {
+			title,
+			description,
+			siteName: "Juta Ghor",
+			type: "website",
+			locale: bn ? "bn_BD" : "en_US",
+			images: [{ url: "/og/og-default.jpg", width: 1200, height: 630, alt: title }],
+		},
+		twitter: {
+			card: "summary_large_image",
+			title,
+			description,
+			images: ["/og/og-default.jpg"],
+		},
 	};
 }
 
@@ -63,7 +81,7 @@ export default async function StoreLayout({
 	const locale = rawLocale as Locale;
 	setRequestLocale(locale);
 
-	const [settings, categoryGroups, tiles, navHeader, navFooter, theme] =
+	const [settings, categoryGroups, tiles, navHeader, navFooter, theme, initialTheme] =
 		await Promise.all([
 			getStoreSettings(),
 			getHomeCategories(),
@@ -71,6 +89,7 @@ export default async function StoreLayout({
 			getNavLinks("header"),
 			getNavLinks("footer"),
 			getTheme(),
+			getCurrentThemePref(),
 		]);
 
 	const navCategories = categoryGroups.map(({ category, children }) => ({
@@ -88,7 +107,6 @@ export default async function StoreLayout({
 			    per request from cached settings so admin changes are instant. */}
 			<style
 				dangerouslySetInnerHTML={{ __html: themeCss(theme) }}
-				// eslint-disable-next-line react/no-unknown-property
 				suppressHydrationWarning
 			/>
 			<div className="flex min-h-dvh flex-col">
@@ -112,6 +130,7 @@ export default async function StoreLayout({
 					shopNameEn={settings.shopNameEn}
 					navLinks={navHeader}
 					logoKey={theme.logoMediaKey}
+					initialTheme={initialTheme}
 				/>
 				<main
 					id="main"

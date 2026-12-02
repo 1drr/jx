@@ -20,6 +20,8 @@ import {
 import { Link, usePathname } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/features/cart/cart-context";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
+import type { ThemePref } from "@/lib/theme/theme";
 import { SearchBox } from "./search-sheet";
 import { LanguageSwitcher } from "./language-switcher";
 import type { NavLink } from "../data";
@@ -46,6 +48,7 @@ export function StoreHeader({
   shopNameEn,
   navLinks,
   logoKey,
+  initialTheme,
 }: {
   categories: NavCategoryGroup[];
   featured: HeaderFeatured[];
@@ -53,6 +56,8 @@ export function StoreHeader({
   shopNameEn: string;
   navLinks: NavLink[];
   logoKey: string | null;
+  /** Theme resolved server-side for this request (cookie → owner default). */
+  initialTheme: ThemePref;
 }) {
   const t = useTranslations("nav");
   const locale = useLocale();
@@ -203,6 +208,11 @@ export function StoreHeader({
 
           <SearchBox />
           <LanguageSwitcher />
+          <ThemeToggle
+            initial={initialTheme}
+            labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
+            className="hidden sm:inline-flex"
+          />
           <Link
             href="/account"
             aria-label={t("account")}
@@ -302,6 +312,11 @@ export function StoreHeader({
               >
                 {t("account")}
               </Link>
+              <ThemeToggle
+                initial={initialTheme}
+                labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
+                variant="row"
+              />
             </div>
           </nav>
         </SheetContent>

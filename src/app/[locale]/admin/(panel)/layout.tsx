@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getAdminSession, ADMIN_COOKIE } from "@/lib/auth/session";
 import { can, type AdminRole } from "@/lib/auth/permissions";
 import { logoutAdminAction, logoutEverywhereAdminAction } from "@/lib/auth/admin-actions";
+import { getCurrentThemePref } from "@/lib/theme/server";
+import { ThemeToggle } from "@/features/theme/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 
 /**
@@ -26,6 +28,7 @@ export default async function AdminPanelLayout({
 
   const session = await getAdminSession();
   if (!session) redirect("/admin/login");
+  const themePref = await getCurrentThemePref();
 
   const bn = locale === "bn";
   const roleLabel: Record<AdminRole, string> = {
@@ -49,6 +52,15 @@ export default async function AdminPanelLayout({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {/* Light/dark choice — cookie-persisted, overrides the owner default. */}
+          <ThemeToggle
+            initial={themePref}
+            labels={{
+              toDark: bn ? "ডার্ক মোড" : "Dark mode",
+              toLight: bn ? "লাইট মোড" : "Light mode",
+            }}
+            className="border"
+          />
           <form action={logoutAdminAction}>
             <button
               type="submit"

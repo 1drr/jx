@@ -17,7 +17,7 @@ const TooltipContent = forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-[var(--z-tooltip)] max-w-64 rounded-md border border-border-strong bg-neutral-950 px-3 py-2 text-body-sm font-medium text-neutral-50 outline-offset-2",
+        "z-[var(--z-tooltip)] max-w-64 rounded-md border border-border-strong bg-surface-raised px-3 py-2 text-body-sm font-medium text-text outline-offset-2",
         className,
       )}
       {...props}

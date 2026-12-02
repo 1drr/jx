@@ -29,12 +29,15 @@ export const RADIUS_ALLOWLIST = [
 
 export type ThemeFontId = (typeof FONT_ALLOWLIST)[number]["id"];
 export type ThemeRadiusId = (typeof RADIUS_ALLOWLIST)[number]["id"];
+export type ThemePref = "light" | "dark";
 export type ThemeSettings = {
 	accentHex: string;
 	radius: ThemeRadiusId;
 	font: ThemeFontId;
 	logoMediaKey: string | null;
 	faviconMediaKey: string | null;
+	/** Fallback for visitors without an explicit choice (owner-set, zero-deploy). */
+	defaultTheme: ThemePref;
 };
 
 export const THEME_DEFAULTS: ThemeSettings = {
@@ -43,7 +46,28 @@ export const THEME_DEFAULTS: ThemeSettings = {
 	font: "hind-siliguri",
 	logoMediaKey: null,
 	faviconMediaKey: null,
+	defaultTheme: "light",
 };
+
+/* ───────────────────── light/dark preference ───────────────────── */
+
+/**
+ * Cookie holding the visitor's explicit light/dark choice. Read on the
+ * SERVER in the root layout so <html> ships with the right class — no
+ * flash of wrong theme — and written by the theme toggles.
+ */
+export const THEME_COOKIE = "theme";
+export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+/**
+ * Resolve the effective theme: the visitor's saved choice (cookie) wins,
+ * otherwise the owner-configured default (settings table, light default).
+ * The OS preference is intentionally NEVER consulted (enableSystem=false):
+ * unknown clients always get the configured default, light.
+ */
+export function resolveTheme(cookieValue: string | undefined, defaultTheme: ThemePref): ThemePref {
+	return cookieValue === "dark" || cookieValue === "light" ? cookieValue : defaultTheme;
+}
 
 /* ───────────────────────── contrast math ───────────────────────── */
 

@@ -1,0 +1,13 @@
+{
+  "name": "Juta Ghor — জুতা ঘর",
+  "short_name": "Juta Ghor",
+  "description": "Premium footwear with color and size variants, live stock, Cash on Delivery / bKash / Nagad.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#f9fafb",
+  "icons": [
+    { "src": "/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/logo.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "maskable" }
+  ]
+}

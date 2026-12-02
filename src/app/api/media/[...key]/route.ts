@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getCloudflareContext } from "@/lib/env";
+import { flatShoeScene, publicAssetFor } from "@/lib/media/fixture";
 
 const CONTENT_TYPES: Record<string, string> = {
   webp: "image/webp",
@@ -60,7 +61,46 @@ export async function GET(
 
   const { env } = await getCloudflareContext();
   const object = await env.MEDIA.get(key);
-  if (!object) return new NextResponse(null, { status: 404 });
+
+  if (!object) {
+    // 1) Bundled brand photos ship with the repo — stream them through the
+    //    ASSETS binding (a redirect hangs some browser contexts, so the
+    //    bytes are served from this route instead).
+    const bundled = publicAssetFor(key);
+    if (bundled && env.ASSETS) {
+      const assetRes = await env.ASSETS.fetch(new Request(new URL(bundled, request.url)));
+      if (assetRes.ok && assetRes.body) {
+        return new Response(assetRes.body, {
+          status: 200,
+          headers: {
+            "Content-Type": assetRes.headers.get("Content-Type") ?? type,
+            "Cache-Control": CACHE_CONTROL,
+            ETag: assetRes.headers.get("ETag") ?? `"bundled-${key}"`,
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+          },
+        });
+      }
+    }
+
+    // 2) Outside production, unuploaded product keys render a deterministic
+    //    flat scene so the storefront never shows a broken layout. Admin
+    //    uploads replace these the moment a real object exists.
+    const scene =
+      env.APP_ENV !== "production" ? flatShoeScene(key) : null;
+    if (scene) {
+      return new NextResponse(scene, {
+        status: 200,
+        headers: {
+          "Content-Type": "image/svg+xml",
+          "Cache-Control": CACHE_CONTROL,
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+      });
+    }
+    return new NextResponse(null, { status: 404 });
+  }
 
   const etag = object.httpEtag;
   if (request.headers.get("if-none-match") === etag) {

@@ -86,7 +86,7 @@ export function SectionBoard({
 							<span className="text-caption tabular-nums text-muted-c">{i + 1}</span>
 							<a
 								href={`/admin/homepage/${s.id}`}
-								className="focus-flat rounded-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
+								className="focus-visible:focus-flat rounded-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
 							>
 								{locale === "bn" ? s.labelBn : s.labelEn}
 							</a>
@@ -115,7 +115,7 @@ export function SectionBoard({
 										type="button"
 										onClick={() => move(s.id, -1)}
 										aria-label="উপরে"
-										className="focus-flat rounded-sm px-2 text-muted-c outline-offset-2 hover:text-text"
+										className="focus-visible:focus-flat rounded-sm px-2 text-muted-c outline-offset-2 hover:text-text"
 									>
 										▲
 									</button>
@@ -123,7 +123,7 @@ export function SectionBoard({
 										type="button"
 										onClick={() => move(s.id, 1)}
 										aria-label="নিচে"
-										className="focus-flat rounded-sm px-2 text-muted-c outline-offset-2 hover:text-text"
+										className="focus-visible:focus-flat rounded-sm px-2 text-muted-c outline-offset-2 hover:text-text"
 									>
 										▼
 									</button>
@@ -132,7 +132,7 @@ export function SectionBoard({
 										<input type="hidden" name="visible" value={s.isVisible ? "0" : "1"} />
 										<button
 											type="submit"
-											className="focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted"
+											className="focus-visible:focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted"
 										>
 											{s.isVisible ? "লুকাও" : "দেখাও"}
 										</button>
@@ -141,7 +141,7 @@ export function SectionBoard({
 										<input type="hidden" name="id" value={s.id} />
 										<button
 											type="submit"
-											className="focus-flat rounded-pill border border-transparent bg-primary px-3 py-1.5 text-caption font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
+											className="focus-visible:focus-flat rounded-pill border border-transparent bg-primary px-3 py-1.5 text-caption font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
 										>
 											প্রকাশ
 										</button>
@@ -155,7 +155,7 @@ export function SectionBoard({
 										<input type="hidden" name="id" value={s.id} />
 										<button
 											type="submit"
-											className="focus-flat rounded-pill border border-danger-600/40 px-3 py-1.5 text-caption font-medium text-danger-700 outline-offset-2 hover:bg-danger-50"
+											className="focus-visible:focus-flat rounded-pill border border-danger-600/40 px-3 py-1.5 text-caption font-medium text-danger-700 outline-offset-2 hover:bg-danger-50"
 										>
 											মুছুন
 										</button>
@@ -169,7 +169,7 @@ export function SectionBoard({
 					<div className="flex items-center gap-3">
 						<button
 							type="submit"
-							className="focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
+							className="focus-visible:focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
 						>
 							ক্রম সংরক্ষণ
 						</button>

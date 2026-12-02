@@ -28,7 +28,10 @@
     "cart": "Cart",
     "searchLabel": "Search",
     "themeToDark": "Dark mode",
-    "themeToLight": "Light mode"
+    "themeToLight": "Light mode",
+    "trackOrder": "Track order",
+    "wishlist": "Wishlist",
+    "categoryBar": "Categories"
   },
   "search": {
     "title": "Search",
@@ -44,7 +47,8 @@
   },
   "productCard": {
     "colors": "Available colors",
-    "chooseSize": "Choose size"
+    "chooseSize": "Choose size",
+    "new": "New"
   },
   "cart": {
     "title": "Your cart",
@@ -58,7 +62,16 @@
     "chooseSize": "Choose size",
     "loading": "Loading sizes…",
     "noVariants": "No variants available for this product.",
-    "addToCart": "Add to cart"
+    "addToCart": "Add to cart",
+    "itemsCount": "items",
+    "summary": "Order summary",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "Calculated at checkout",
+    "continueShopping": "Continue shopping",
+    "browse": "Browse products",
+    "sizeLabel": "Size",
+    "qtyDecrease": "Decrease",
+    "qtyIncrease": "Increase"
   },
   "footer": {
     "about": "About Juta Ghor",
@@ -160,6 +173,15 @@
     "lookbook": {
       "title": "Styled by you",
       "followUs": "Tag @jutaghor to get featured"
+    },
+    "slider": {
+      "label": "Hero slides",
+      "prev": "Previous slide",
+      "next": "Next slide",
+      "goTo": "Go to slide {index}",
+      "pause": "Pause autoplay",
+      "play": "Resume autoplay",
+      "shopNow": "Shop now"
     }
   },
   "products": {
@@ -177,7 +199,22 @@
     "chipSale": "On sale",
     "emptyTitle": "Nothing matches these filters",
     "emptyBody": "Remove a filter or two — or browse the full catalog.",
-    "pagination": "Product pages"
+    "pagination": "Product pages",
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbHome": "Home",
+    "breadcrumbShop": "Shop",
+    "filterHeading": "Filters",
+    "clearAll": "Clear all",
+    "facetCategory": "Category",
+    "facetBrand": "Brand",
+    "facetGender": "Gender",
+    "facetSize": "Size (in stock)",
+    "facetSale": "Offers",
+    "facetSaleTag": "On sale",
+    "gender_men": "Men",
+    "gender_women": "Women",
+    "gender_kids": "Kids",
+    "gender_unisex": "Unisex"
   },
   "storeError": {
     "title": "Something went wrong",
@@ -230,5 +267,95 @@
       "inStockUnits": "Stock units"
     },
     "protected": "This page is protected — authentication lands in a later milestone"
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "count": "saved items",
+    "empty": "Your wishlist is empty",
+    "emptyHint": "Tap the heart on any product to keep it here for later.",
+    "browse": "Browse products",
+    "add": "Add to cart",
+    "remove": "Remove from wishlist"
+  },
+  "pdp": {
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbHome": "Home",
+    "breadcrumbShop": "Shop",
+    "colorLabel": "Color",
+    "sizeLabel": "Size",
+    "sizeGuideHint": "True to size",
+    "loadingSizes": "Loading sizes…",
+    "qtyDecrease": "Decrease quantity",
+    "qtyIncrease": "Increase quantity",
+    "addToCart": "Add to cart",
+    "buyNow": "Buy now",
+    "addedToCart": "Added!",
+    "deliveryEstimate": "Delivery in 24–72 hours nationwide",
+    "trustCod": "Cash on Delivery available",
+    "trustExchange": "7-day easy exchange",
+    "trustGenuine": "100% genuine product",
+    "tabDescription": "Description",
+    "tabDelivery": "Delivery",
+    "tabReturns": "Returns & exchange",
+    "deliveryBody": "Orders placed before 4 PM usually dispatch the same day. Inside Dhaka delivery typically arrives within 24 hours; outside Dhaka within 48–72 hours. Delivery fee is shown at checkout. Cash on Delivery, bKash and Nagad are accepted nationwide.",
+    "returnsBody": "Exchange any unworn pair within 7 days with the box and inserts. Exchanges are free inside Dhaka; outside Dhaka the return courier cost is shared. Refunds are issued to bKash/Nagad within 3 working days after the pair reaches us.",
+    "relatedTitle": "You may also like",
+    "viewAll": "View all",
+    "goToImage": "Show image {index}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "subtitle": "Cash on Delivery, bKash and Nagad — nationwide delivery.",
+    "sectionContact": "Contact",
+    "fullName": "Full name",
+    "phone": "Phone (01XXXXXXXXX)",
+    "email": "Email",
+    "optional": "optional",
+    "sectionShipping": "Shipping address",
+    "division": "Division",
+    "district": "District",
+    "area": "Area / Thana",
+    "postcode": "Postcode",
+    "address": "Address line",
+    "zoneEstimate": "{zone} — delivery in about {days} days, fee from {fee}. Free above the zone threshold.",
+    "sectionPayment": "Payment",
+    "payCod": "Cash on Delivery",
+    "payCodHint": "Pay when the order arrives",
+    "payBkash": "bKash (manual transfer)",
+    "payNagad": "Nagad (manual transfer)",
+    "payManualHint": "Send the total, then enter sender number and transaction id",
+    "senderNumber": "Sender number",
+    "txnId": "Transaction ID (TrxID)",
+    "manualNote": "Your order is confirmed after the transfer is verified — usually within an hour during business hours.",
+    "summary": "Order summary",
+    "total": "Total",
+    "feeUnknown": "By district",
+    "feeFree": "Free",
+    "placeOrder": "Place order",
+    "placing": "Placing order…",
+    "termsNote": "By placing the order you accept the terms of service.",
+    "errorValidation": "Please check the highlighted fields",
+    "errorOutOfStock": "Some items just went out of stock — update your cart and try again",
+    "errorShippingZone": "We do not deliver to that district yet — pick a nearby district",
+    "errorCoupon": "Coupon invalid or expired",
+    "errorEmpty": "Your cart is empty",
+    "errorServer": "Something went wrong — please try again",
+    "success": {
+      "title": "Order placed!",
+      "body": "Thank you — your order is with us. Keep the order number for tracking.",
+      "orderNumber": "Order number",
+      "total": "Total",
+      "status": "Status",
+      "statusPending": "Pending confirmation",
+      "nextSteps": "For Cash on Delivery you will get a confirmation call. For bKash/Nagad transfers the payment is verified before dispatch.",
+      "continueShopping": "Continue shopping",
+      "backHome": "Back to home"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for moved or never existed. The shoes are all still here though.",
+    "backHome": "Back to home",
+    "shopAll": "Shop all products"
   }
 }

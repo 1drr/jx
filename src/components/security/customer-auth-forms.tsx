@@ -33,7 +33,7 @@ function message(state: CustomerAuthState, locale: string): string | null {
 }
 
 const inputClass =
-  "min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-flat";
+  "min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-visible:focus-flat";
 
 export function CustomerLoginForm({
   locale,
@@ -72,7 +72,7 @@ export function CustomerLoginForm({
       <button
         type="submit"
         disabled={pending}
-        className="focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
+        className="focus-visible:focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
       >
         {bn ? "লগ ইন" : "Log in"}
       </button>
@@ -134,7 +134,7 @@ export function CustomerRegisterForm({
       <button
         type="submit"
         disabled={pending}
-        className="focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
+        className="focus-visible:focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
       >
         {bn ? "অ্যাকাউন্ট খুলুন" : "Create account"}
       </button>

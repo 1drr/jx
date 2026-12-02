@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ChevronRight,
+  Heart,
+  MapPin,
   Menu,
   Package,
   ShoppingCart,
@@ -35,11 +37,12 @@ export interface HeaderFeatured {
 }
 
 /**
- * Sticky storefront header. Mobile: hamburger → full-height category drawer.
- * Desktop: CSS hover mega-menu with category columns and featured tiles.
- * Quick links come from nav_items (Navigation module); the logo is an
- * admin-uploaded R2 image with the typographic glyph as fallback.
- * Flat chrome: 1px borders, tonal surfaces — no shadows anywhere.
+ * Retail-grade sticky header, three rows:
+ *   1. utility bar (≥md): track order · language · theme
+ *   2. main row: logo · wide search · wishlist/account/cart
+ *   3. category bar (≥lg): mega-menu trigger + categories + accent Sale
+ * On scroll the utility and category rows collapse and the main row
+ * compacts — depth stays flat (border emphasis, never shadows).
  */
 export function StoreHeader({
   categories,
@@ -64,11 +67,54 @@ export function StoreHeader({
   const pathname = usePathname();
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [saleActive, setSaleActive] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Sale highlight follows the query param after mount (no SSR mismatch).
+    setSaleActive(window.location.search.includes("sale=1"));
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <>
-      <header className="sticky top-0 z-[var(--z-header)] border-b bg-background">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-1 px-3 md:h-16 md:gap-2 md:px-4">
+      <header className="sticky top-0 z-[var(--z-header)] border-b bg-background transition-colors duration-200 data-[scrolled=true]:border-border-strong">
+        {/* 1 · Utility bar */}
+        <div
+          className={cn(
+            "hidden overflow-hidden border-b border-border bg-surface transition-all duration-200 md:block",
+            scrolled ? "max-h-0 border-b-0 opacity-0" : "max-h-10 opacity-100",
+          )}
+        >
+          <div className="container-x flex h-9 items-center justify-end gap-1 text-caption">
+            <Link
+              href="/account"
+              className="focus-visible:focus-flat-inset inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-muted-c outline-offset-2 transition-colors hover:text-text"
+            >
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {t("trackOrder")}
+            </Link>
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
+            <LanguageSwitcher />
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
+            <ThemeToggle
+              initial={initialTheme}
+              labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
+              className="size-7"
+            />
+          </div>
+        </div>
+
+        {/* 2 · Main row */}
+        <div
+          className={cn(
+            "container-x flex items-center gap-1 transition-[height] duration-200 md:gap-2",
+            scrolled ? "h-13 md:h-14" : "h-14 md:h-16",
+          )}
+        >
           {/* Mobile hamburger */}
           <IconButton
             icon={Menu}
@@ -80,21 +126,21 @@ export function StoreHeader({
           {/* Logo */}
           <Link
             href="/"
-            className="focus-flat mr-1 flex items-center gap-2 rounded-pill px-1 py-1 outline-offset-2"
+            className="focus-visible:focus-flat mr-1 flex shrink-0 items-center gap-2 rounded-md outline-offset-2"
           >
             {logoKey ? (
               <MediaImage
                 src={`/api/media/${logoKey}`}
                 alt={locale === "bn" ? shopNameBn : shopNameEn}
-                className="size-8 rounded-md border bg-surface-inset"
+                className="size-8 rounded-md border bg-surface-inset md:size-9"
                 placeholderGlyph={false}
               />
             ) : (
-              <span className="flex size-8 items-center justify-center rounded-md border border-border bg-surface-inset text-sm font-bold text-accent-700">
+              <span className="flex size-8 items-center justify-center rounded-md border border-border bg-surface-inset text-sm font-bold text-accent-700 md:size-9">
                 জু
               </span>
             )}
-            <span className="text-base font-semibold tracking-tight md:text-lg">
+            <span className="text-base font-bold tracking-tight md:text-lg">
               <span lang={locale === "bn" ? "bn" : undefined}>
                 {locale === "bn" ? shopNameBn : shopNameEn}
               </span>
@@ -104,25 +150,71 @@ export function StoreHeader({
             </span>
           </Link>
 
-          {/* Desktop nav with mega menu */}
-          <nav aria-label={t("storeNav")} className="hidden lg:flex lg:items-center lg:gap-1">
+          {/* Prominent search (≥md) — the retail pattern: wide, centered. */}
+          <div className="hidden min-w-0 flex-1 justify-center px-2 md:flex">
+            <SearchBox />
+          </div>
+
+          <div className="flex-1 md:hidden" />
+
+          <SearchBox />
+          <Link
+            href="/wishlist"
+            aria-label={t("wishlist")}
+            title={t("wishlist")}
+            className="inline-flex size-10 items-center justify-center rounded-md text-text outline-offset-2 transition-colors hover:bg-secondary"
+          >
+            <Heart className="size-5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/account"
+            aria-label={t("account")}
+            title={t("account")}
+            className="inline-flex size-10 items-center justify-center rounded-md text-text outline-offset-2 transition-colors hover:bg-secondary"
+          >
+            <UserRound className="size-5" aria-hidden="true" />
+          </Link>
+          <span className="relative inline-flex">
+            <IconButton icon={ShoppingCart} label={t("cart")} onClick={openCart} />
+            {count > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border border-accent-700/40 bg-accent-500 px-1 text-[0.625rem] font-bold leading-none text-primary-foreground tnum"
+              >
+                {count > 9 ? "9+" : count}
+              </span>
+            )}
+          </span>
+        </div>
+
+        {/* 3 · Category bar (≥lg) */}
+        <div
+          className={cn(
+            "hidden overflow-hidden transition-all duration-200 lg:block",
+            scrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
+          )}
+        >
+          <nav
+            aria-label={t("categoryBar")}
+            className="container-x flex h-11 items-center gap-1 border-t border-border"
+          >
             <div className="group">
               <button
                 type="button"
-                className="flex h-11 cursor-pointer items-center gap-1 rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
+                className="flex h-11 cursor-pointer items-center gap-1 rounded-md px-3 text-body-sm font-semibold text-text outline-offset-2 transition-colors hover:bg-secondary"
               >
                 {t("shop")}
                 <ChevronRight className="size-4 rotate-90 text-muted-c" aria-hidden="true" />
               </button>
               {/* Mega panel — visible on hover and keyboard focus */}
               <div className="invisible absolute inset-x-0 top-full hidden border-b bg-surface-raised opacity-0 transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 lg:block">
-                <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_18rem] gap-6 px-4 py-6">
+                <div className="container-x grid grid-cols-[1fr_18rem] gap-6 py-6">
                   <ul className="grid grid-cols-3 gap-x-6 gap-y-1">
                     {categories.map(({ category, children }) => (
                       <li key={category.slug} className="py-2">
                         <Link
                           href={`/products?category=${category.slug}`}
-                          className="focus-flat-inset rounded-sm text-body-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
+                          className="focus-visible:focus-flat-inset rounded-sm text-body-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
                         >
                           {locale === "bn" ? category.nameBn : category.nameEn}
                         </Link>
@@ -132,7 +224,7 @@ export function StoreHeader({
                               <li key={child.slug}>
                                 <Link
                                   href={`/products?category=${child.slug}`}
-                                  className="focus-flat-inset rounded-sm text-body-sm text-muted-c outline-offset-2 hover:text-accent-700"
+                                  className="focus-visible:focus-flat-inset rounded-sm text-body-sm text-muted-c outline-offset-2 hover:text-accent-700"
                                 >
                                   {locale === "bn" ? child.nameBn : child.nameEn}
                                 </Link>
@@ -150,7 +242,7 @@ export function StoreHeader({
                         <li key={p.slug}>
                           <Link
                             href={`/products/${p.slug}`}
-                            className="focus-flat-inset group/tile block overflow-hidden rounded-tile border outline-offset-2"
+                            className="focus-visible:focus-flat-inset group/tile block overflow-hidden rounded-tile border outline-offset-2"
                           >
                             <MediaImage
                               src={p.imageKey ? `/api/media/${p.imageKey}` : null}
@@ -168,70 +260,42 @@ export function StoreHeader({
                 </div>
               </div>
             </div>
-            {/* Quick links from the Navigation module (nav_items, header). */}
-            {navLinks.length > 0 ? (
-              navLinks.map((item) => {
-                const base = item.href.split("?")[0] ?? item.href;
-                const active = base !== "/" && pathname.startsWith(base);
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={cn(
-                      "flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary",
-                      active && "bg-secondary",
-                    )}
-                  >
-                    {locale === "bn" ? item.labelBn : item.labelEn}
-                  </Link>
-                );
-              })
-            ) : (
-              <>
-                <Link
-                  href="/products?sort=newest"
-                  className="flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
-                >
-                  {t("new")}
-                </Link>
-                <Link
-                  href="/products?sale=1"
-                  className="flex h-11 items-center rounded-md px-3 text-body-sm font-medium text-text outline-offset-2 transition-colors hover:bg-secondary"
-                >
-                  {t("sale")}
-                </Link>
-              </>
-            )}
-          </nav>
-
-          <div className="flex-1" />
-
-          <SearchBox />
-          <LanguageSwitcher />
-          <ThemeToggle
-            initial={initialTheme}
-            labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
-            className="hidden sm:inline-flex"
-          />
-          <Link
-            href="/account"
-            aria-label={t("account")}
-            title={t("account")}
-            className="inline-flex size-10 items-center justify-center rounded-md text-text outline-offset-2 transition-colors hover:bg-secondary"
-          >
-            <UserRound className="size-5" aria-hidden="true" />
-          </Link>
-          <span className="relative inline-flex">
-            <IconButton icon={ShoppingCart} label={t("cart")} onClick={openCart} />
-            {count > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full border border-accent-700/40 bg-accent-500 px-1 text-[0.625rem] font-bold leading-none text-primary-foreground tabular-nums"
+            {categories.slice(0, 6).map(({ category }) => (
+              <Link
+                key={category.slug}
+                href={`/products?category=${category.slug}`}
+                className="flex h-11 items-center rounded-md px-3 text-body-sm text-text outline-offset-2 transition-colors hover:bg-secondary hover:text-accent-700"
               >
-                {count > 9 ? "9+" : count}
-              </span>
-            )}
-          </span>
+                {locale === "bn" ? category.nameBn : category.nameEn}
+              </Link>
+            ))}
+            <Link
+              href="/products?sort=newest"
+              className="flex h-11 items-center rounded-md px-3 text-body-sm text-text outline-offset-2 transition-colors hover:bg-secondary hover:text-accent-700"
+            >
+              {t("new")}
+            </Link>
+            <Link
+              href="/products?sale=1"
+              aria-current={saleActive ? "page" : undefined}
+              className={cn(
+                "flex h-11 items-center gap-1.5 rounded-md px-3 text-body-sm font-semibold outline-offset-2 transition-colors hover:bg-secondary",
+                saleActive ? "bg-accent-100 text-accent-800" : "text-accent-700",
+              )}
+            >
+              {t("sale")}
+            </Link>
+            <div className="flex-1" />
+            {navLinks.slice(0, 2).map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="flex h-11 items-center rounded-md px-3 text-body-sm text-muted-c outline-offset-2 transition-colors hover:bg-secondary hover:text-text"
+              >
+                {locale === "bn" ? item.labelBn : item.labelEn}
+              </Link>
+            ))}
+          </nav>
         </div>
       </header>
 
@@ -254,7 +318,7 @@ export function StoreHeader({
                 <Link
                   href="/"
                   onClick={() => setMenuOpen(false)}
-                  className="focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+                  className="focus-visible:focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
                 >
                   {t("home")}
                 </Link>
@@ -264,7 +328,7 @@ export function StoreHeader({
                   <Link
                     href={`/products?category=${category.slug}`}
                     onClick={() => setMenuOpen(false)}
-                    className="focus-flat-inset flex items-center justify-between rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+                    className="focus-visible:focus-flat-inset flex items-center justify-between rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
                   >
                     <span>{locale === "bn" ? category.nameBn : category.nameEn}</span>
                     <ChevronRight className="size-4 text-muted-c" aria-hidden="true" />
@@ -276,7 +340,7 @@ export function StoreHeader({
                           <Link
                             href={`/products?category=${child.slug}`}
                             onClick={() => setMenuOpen(false)}
-                            className="focus-flat-inset block rounded-md px-3 py-2 text-body-sm text-muted-c outline-offset-2 hover:bg-secondary hover:text-text"
+                            className="focus-visible:focus-flat-inset block rounded-md px-3 py-2 text-body-sm text-muted-c outline-offset-2 hover:bg-secondary hover:text-text"
                           >
                             {locale === "bn" ? child.nameBn : child.nameEn}
                           </Link>
@@ -293,7 +357,7 @@ export function StoreHeader({
                   key={item.id}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+                  className="focus-visible:focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
                 >
                   {locale === "bn" ? item.labelBn : item.labelEn}
                 </Link>
@@ -301,22 +365,33 @@ export function StoreHeader({
               <Link
                 href="/products?sale=1"
                 onClick={() => setMenuOpen(false)}
-                className="focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-destructive outline-offset-2 hover:bg-secondary"
+                className="focus-visible:focus-flat-inset block rounded-md px-3 py-3 text-body font-semibold text-accent-700 outline-offset-2 hover:bg-secondary"
               >
                 {t("sale")}
               </Link>
               <Link
+                href="/wishlist"
+                onClick={() => setMenuOpen(false)}
+                className="focus-visible:focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+              >
+                {t("wishlist")}
+              </Link>
+              <Link
                 href="/account"
                 onClick={() => setMenuOpen(false)}
-                className="focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
+                className="focus-visible:focus-flat-inset block rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 hover:bg-secondary"
               >
                 {t("account")}
               </Link>
-              <ThemeToggle
-                initial={initialTheme}
-                labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
-                variant="row"
-              />
+              <div className="flex items-center justify-between px-3 py-2">
+                <LanguageSwitcher />
+                <ThemeToggle
+                  initial={initialTheme}
+                  labels={{ toDark: t("themeToDark"), toLight: t("themeToLight") }}
+                  variant="row"
+                  className="w-auto"
+                />
+              </div>
             </div>
           </nav>
         </SheetContent>

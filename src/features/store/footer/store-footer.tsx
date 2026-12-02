@@ -47,7 +47,7 @@ export function StoreFooter({
 
 	return (
 		<footer className="border-t bg-surface-muted pb-[calc(env(safe-area-inset-bottom)+4.5rem)] lg:pb-0">
-			<div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-10 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
+			<div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-10 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_1.4fr]">
 				<section aria-label="about">
 					<p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
 						{logoKey ? (
@@ -77,7 +77,7 @@ export function StoreFooter({
 								<li key={item.id}>
 									<Link
 										href={item.href}
-										className="focus-flat-inset rounded-sm text-body-sm text-text outline-offset-2 hover:text-accent-700"
+										className="focus-visible:focus-flat-inset rounded-sm text-body-sm text-text outline-offset-2 hover:text-accent-700"
 									>
 										{pickLocale(locale, item.labelBn, item.labelEn)}
 									</Link>
@@ -95,7 +95,7 @@ export function StoreFooter({
 						<li>
 							<a
 								href={`tel:${settings.contactPhone.replace(/[\s-]/g, "")}`}
-								className="focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
+								className="focus-visible:focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
 							>
 								<Phone className="size-4 text-muted-c" aria-hidden="true" />
 								<span dir="ltr">{settings.contactPhone}</span>
@@ -104,7 +104,7 @@ export function StoreFooter({
 						<li>
 							<a
 								href={`mailto:${settings.contactEmail}`}
-								className="focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
+								className="focus-visible:focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
 							>
 								<Mail className="size-4 text-muted-c" aria-hidden="true" />
 								{settings.contactEmail}
@@ -115,7 +115,7 @@ export function StoreFooter({
 								href={`https://wa.me/${settings.whatsappNumber.replace(/[^\d]/g, "")}`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
+								className="focus-visible:focus-flat-inset flex items-center gap-2 rounded-sm text-text outline-offset-2 hover:text-accent-700"
 							>
 								<MessageCircle className="size-4 text-muted-c" aria-hidden="true" />
 								WhatsApp
@@ -166,7 +166,7 @@ export function StoreFooter({
 			</div>
 
 			<div className="border-t">
-				<div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-caption text-muted-c sm:flex-row">
+				<div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-caption text-muted-c sm:flex-row">
 					<p>
 						© {year} <span lang="bn">{shopName}</span>
 						{" · "}

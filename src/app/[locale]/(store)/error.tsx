@@ -19,7 +19,7 @@ export default function StoreError({
   const t = useTranslations("storeError");
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-16">
+    <div className="mx-auto w-full max-w-7xl px-4 py-16">
       <EmptyState
         icon={AlertTriangle}
         title={t("title")}

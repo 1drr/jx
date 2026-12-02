@@ -85,12 +85,12 @@ export default async function AdminNavigationPage({
 											<form action={moveNavItemAction}>
 												<input type="hidden" name="id" value={item.id} />
 												<input type="hidden" name="dir" value="up" />
-												<button type="submit" disabled={index === 0} className="focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-40">▲</button>
+												<button type="submit" disabled={index === 0} className="focus-visible:focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-40">▲</button>
 											</form>
 											<form action={moveNavItemAction}>
 												<input type="hidden" name="id" value={item.id} />
 												<input type="hidden" name="dir" value="down" />
-												<button type="submit" disabled={index === rows.length - 1} className="focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-40">▼</button>
+												<button type="submit" disabled={index === rows.length - 1} className="focus-visible:focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-40">▼</button>
 											</form>
 											<form
 												action={deleteNavItemAction}
@@ -99,7 +99,7 @@ export default async function AdminNavigationPage({
 												}}
 											>
 												<input type="hidden" name="id" value={item.id} />
-												<button type="submit" className="focus-flat rounded-pill border border-danger-600/40 px-3 py-1.5 text-caption font-medium text-danger-700 outline-offset-2 hover:bg-danger-50">
+												<button type="submit" className="focus-visible:focus-flat rounded-pill border border-danger-600/40 px-3 py-1.5 text-caption font-medium text-danger-700 outline-offset-2 hover:bg-danger-50">
 													{bn ? "মুছুন" : "Delete"}
 												</button>
 											</form>

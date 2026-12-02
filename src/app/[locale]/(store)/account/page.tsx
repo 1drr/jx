@@ -35,7 +35,7 @@ export default async function AccountPage({
         <form action={logoutCustomerAction}>
           <button
             type="submit"
-            className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
+            className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
           >
             {bn ? "লগ আউট" : "Log out"}
           </button>

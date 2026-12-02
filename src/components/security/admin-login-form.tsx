@@ -58,7 +58,7 @@ export function AdminLoginForm({
           type="email"
           autoComplete="email"
           required
-          className="min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-flat"
+          className="min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-visible:focus-flat"
         />
       </div>
       <div>
@@ -71,7 +71,7 @@ export function AdminLoginForm({
           type="password"
           autoComplete="current-password"
           required
-          className="min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-flat"
+          className="min-h-11 w-full rounded-tile border bg-background px-3 text-body focus-visible:focus-flat"
         />
       </div>
       <TurnstileWidget siteKey={siteKey} />
@@ -83,7 +83,7 @@ export function AdminLoginForm({
       <button
         type="submit"
         disabled={pending}
-        className="focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
+        className="focus-visible:focus-flat min-h-11 w-full rounded-pill border bg-text px-6 font-medium text-background hover:bg-muted disabled:opacity-60"
       >
         {pending ? (bn ? "যাচাই হচ্ছে…" : "Verifying…") : bn ? "লগ ইন" : "Log in"}
       </button>

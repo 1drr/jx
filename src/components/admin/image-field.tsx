@@ -67,7 +67,7 @@ export function ImageField({
 					type="button"
 					onClick={() => fileRef.current?.click()}
 					disabled={busy}
-					className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-60"
+					className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-60"
 				>
 					{busy ? "…" : "Upload"}
 				</button>

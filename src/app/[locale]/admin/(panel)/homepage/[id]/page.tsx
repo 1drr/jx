@@ -159,7 +159,7 @@ export default async function HomepageSectionEditor({
 				<div className="flex flex-wrap items-center gap-2">
 					<Link
 						href="/admin/homepage"
-						className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
+						className="focus-visible:focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
 					>
 						← {bn ? "বিল্ডার" : "Builder"}
 					</Link>
@@ -226,7 +226,7 @@ export default async function HomepageSectionEditor({
 					<button
 						type="submit"
 						disabled={!canManage}
-						className="focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700 disabled:opacity-50"
+						className="focus-visible:focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700 disabled:opacity-50"
 					>
 						{bn ? "প্রকাশ করুন (লাইভ)" : "Publish (goes live)"}
 					</button>
@@ -237,7 +237,7 @@ export default async function HomepageSectionEditor({
 						<button
 							type="submit"
 							disabled={!canManage}
-							className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-50"
+							className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-50"
 						>
 							{bn ? "খসড়া বাতিল" : "Discard draft"}
 						</button>
@@ -271,7 +271,7 @@ export default async function HomepageSectionEditor({
 									<button
 										type="submit"
 										disabled={!canManage}
-										className="focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-50"
+										className="focus-visible:focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-50"
 									>
 										{bn ? "এই ভার্সনে ফিরুন" : "Restore"}
 									</button>

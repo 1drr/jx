@@ -23,7 +23,7 @@ export function AnnouncementBar({ settings }: { settings: StoreSettings }) {
 
   return (
     <div className="border-b border-accent-700/30 bg-accent-100 text-text">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-center gap-2 px-4 py-2 text-center text-caption font-medium">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-caption font-medium">
         <Truck className="size-4 shrink-0 text-accent-800" aria-hidden="true" />
         <span lang={locale === "bn" ? "bn" : undefined}>
           {custom || t("freeDelivery", { amount })}

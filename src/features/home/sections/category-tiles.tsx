@@ -30,12 +30,12 @@ export async function CategoryTiles({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<div className="flex items-end justify-between gap-4">
 					<h2 className="text-h3">{title}</h2>
 					<Link
 						href="/products"
-						className="focus-flat hidden items-center gap-1 rounded-pill text-body-sm font-medium text-accent-700 outline-offset-2 hover:underline sm:inline-flex"
+						className="focus-visible:focus-flat hidden items-center gap-1 rounded-pill text-body-sm font-medium text-accent-700 outline-offset-2 hover:underline sm:inline-flex"
 					>
 						{t("viewAll")}
 						<ArrowRight className="size-4" aria-hidden="true" />
@@ -59,7 +59,7 @@ export async function CategoryTiles({ config, locale }: SectionComponentProps) {
 							>
 								<Link
 									href={`/products?category=${category.slug}`}
-									className="focus-flat-inset group block overflow-hidden rounded-card border outline-offset-2"
+									className="focus-visible:focus-flat-inset group block overflow-hidden rounded-card border outline-offset-2"
 								>
 									<MediaImage
 										src={src}
@@ -78,7 +78,7 @@ export async function CategoryTiles({ config, locale }: SectionComponentProps) {
 				</ul>
 				<Link
 					href="/products"
-					className="focus-flat mt-3 inline-flex items-center gap-1 rounded-pill text-body-sm font-medium text-accent-700 outline-offset-2 hover:underline sm:hidden"
+					className="focus-visible:focus-flat mt-3 inline-flex items-center gap-1 rounded-pill text-body-sm font-medium text-accent-700 outline-offset-2 hover:underline sm:hidden"
 				>
 					{t("viewAll")}
 					<ArrowRight className="size-4" aria-hidden="true" />
@@ -91,7 +91,7 @@ export async function CategoryTiles({ config, locale }: SectionComponentProps) {
 export function CategoryTilesSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<Skeleton className="h-7 w-40" />
 				<ul className="mt-6 -mx-4 flex gap-3 overflow-hidden px-4 md:mx-0 md:grid md:grid-cols-6 md:px-0">
 					{Array.from({ length: 6 }).map((_, i) => (

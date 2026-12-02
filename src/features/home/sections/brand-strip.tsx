@@ -16,7 +16,7 @@ export async function BrandStrip({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10">
 				<h2 className="text-center text-overline uppercase text-muted-c">{title}</h2>
 				<ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
 					{brands.map((brand) => (
@@ -26,7 +26,7 @@ export async function BrandStrip({ config, locale }: SectionComponentProps) {
 						>
 							<Link
 								href={`/products?brand=${brand.slug}`}
-								className="focus-flat-inset block w-full rounded-sm text-body-sm font-semibold tracking-wide text-text outline-offset-2 transition-colors hover:text-accent-700"
+								className="focus-visible:focus-flat-inset block w-full rounded-sm text-body-sm font-semibold tracking-wide text-text outline-offset-2 transition-colors hover:text-accent-700"
 							>
 								<span lang="bn">{brand.name}</span>
 								<span className="sr-only">{brand.name}</span>
@@ -42,7 +42,7 @@ export async function BrandStrip({ config, locale }: SectionComponentProps) {
 export function BrandStripSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10">
 				<Skeleton className="mx-auto h-3 w-24" />
 				<ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
 					{Array.from({ length: 6 }).map((_, i) => (

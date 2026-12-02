@@ -38,7 +38,7 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10">
       <h1 className="text-h2">
         {q ? t("resultsTitle", { query: q }) : t("title")}
       </h1>
@@ -60,7 +60,7 @@ export default async function SearchPage({
           <ul className="mt-3 flex flex-wrap gap-2">
             {SUGGESTIONS.map((term) => (
               <li key={term}>
-                <Link href={`/search?q=${encodeURIComponent(term)}`} className="focus-flat rounded-pill outline-offset-2">
+                <Link href={`/search?q=${encodeURIComponent(term)}`} className="focus-visible:focus-flat rounded-pill outline-offset-2">
                   <Chip>{term}</Chip>
                 </Link>
               </li>
@@ -93,6 +93,7 @@ export default async function SearchPage({
                   brandName: null,
                   brandSlug: null,
                   categoryNameBn: null,
+                  categoryNameEn: null,
                   categorySlug: null,
                   imageKey: hit.imageKey,
                   imageKey2: null,

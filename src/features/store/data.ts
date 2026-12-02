@@ -6,7 +6,7 @@
  * live within seconds without a rebuild.
  */
 import { cache } from "react";
-import { getDb } from "@/lib/db";
+import { getDb, type Db } from "@/lib/db";
 import { kvMemo } from "@/lib/cache/kv-memo";
 import { getSettings, paisaSetting } from "@/lib/db/repos/settings";
 import { listNavItems } from "@/lib/db/repos/content";
@@ -133,6 +133,37 @@ export const getTheme = cache(async (): Promise<ThemeSettings> => {
 		};
 	});
 });
+
+
+/** Active shipping zones for the checkout fee estimate (districts parsed). */
+export interface ShippingZoneView {
+  name: string;
+  districts: string[];
+  fee: number;
+  freeShippingThreshold: number | null;
+  estimatedDays: number;
+}
+
+export async function dbListActiveShippingZones(db: Db): Promise<ShippingZoneView[]> {
+  const { shippingZones } = await import("@/lib/db/schema");
+  const { eq } = await import("drizzle-orm");
+  const rows = await db.select().from(shippingZones).where(eq(shippingZones.isActive, true));
+  return rows.map((z) => {
+    let districts: string[] = [];
+    try {
+      districts = JSON.parse(z.districts) as string[];
+    } catch {
+      districts = [];
+    }
+    return {
+      name: z.name,
+      districts,
+      fee: z.fee,
+      freeShippingThreshold: z.freeShippingThreshold,
+      estimatedDays: z.estimatedDays,
+    };
+  });
+}
 
 export interface NavLink {
 	id: string;

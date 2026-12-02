@@ -20,7 +20,7 @@ export function RichText({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				{title && <h2 className="text-h3">{title}</h2>}
 				{html && (
 					<div
@@ -36,7 +36,7 @@ export function RichText({ config, locale }: SectionComponentProps) {
 export function RichTextSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<Skeleton className="h-7 w-52" />
 				<Skeleton className="mt-4 h-4 w-full max-w-2xl" />
 				<Skeleton className="mt-2 h-4 w-full max-w-xl" />

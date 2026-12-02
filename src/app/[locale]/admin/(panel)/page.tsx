@@ -117,7 +117,7 @@ export default async function AdminDashboardPage({
                       <input type="hidden" name="paymentId" value={p.paymentId} />
                       <button
                         type="submit"
-                        className="focus-flat min-h-11 rounded-pill border bg-text px-4 text-sm font-medium text-background hover:bg-muted"
+                        className="focus-visible:focus-flat min-h-11 rounded-pill border bg-text px-4 text-sm font-medium text-background hover:bg-muted"
                       >
                         {labels.verify}
                       </button>
@@ -168,7 +168,7 @@ export default async function AdminDashboardPage({
                         </select>
                         <button
                           type="submit"
-                          className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
+                          className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
                         >
                           {labels.transition}
                         </button>

@@ -45,7 +45,7 @@ export default async function AdminPagesPage({
 					<li key={page.id} className="flex flex-wrap items-center gap-3 rounded-card border bg-surface-raised px-3 py-2.5">
 						<a
 							href={`/admin/pages/${page.id}`}
-							className="focus-flat rounded-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
+							className="focus-visible:focus-flat rounded-sm font-semibold text-text outline-offset-2 hover:text-accent-700"
 						>
 							{page.titleEn} · <span lang="bn">{page.titleBn}</span>
 						</a>

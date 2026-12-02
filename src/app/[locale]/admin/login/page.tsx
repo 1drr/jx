@@ -29,7 +29,7 @@ export default async function AdminLoginPage({
       <p className="mt-1 text-sm text-muted-c">{t("subtitle")}</p>
       <AdminLoginForm locale={locale} siteKey={siteKey} />
       <p className="mt-6 text-center text-sm">
-        <Link href="/" className="focus-flat rounded-pill px-2 py-1 underline hover:bg-muted">
+        <Link href="/" className="focus-visible:focus-flat rounded-pill px-2 py-1 underline hover:bg-muted">
           {t("backToStore")}
         </Link>
       </p>

@@ -26,14 +26,14 @@ export async function Lookbook({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<div className="flex items-center justify-between gap-4">
 					<h2 className="text-h3">{title}</h2>
 					<a
 						href={settings.instagramUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="focus-flat inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-body-sm font-medium outline-offset-2 hover:border-accent-600 hover:text-accent-700"
+						className="focus-visible:focus-flat inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-raised px-3 py-1.5 text-body-sm font-medium outline-offset-2 hover:border-accent-600 hover:text-accent-700"
 					>
 						<Camera className="size-4" aria-hidden="true" />
 						Instagram
@@ -46,7 +46,7 @@ export async function Lookbook({ config, locale }: SectionComponentProps) {
 								href={settings.instagramUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="focus-flat-inset block outline-offset-2"
+								className="focus-visible:focus-flat-inset block outline-offset-2"
 								aria-label={pick(locale, altBn, altEn)}
 							>
 								<MediaImage
@@ -67,7 +67,7 @@ export async function Lookbook({ config, locale }: SectionComponentProps) {
 export function LookbookSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<Skeleton className="h-7 w-32" />
 				<ul className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
 					{Array.from({ length: 4 }).map((_, i) => (

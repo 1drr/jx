@@ -24,7 +24,7 @@ export function Banner({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<div className="grid items-center gap-6 overflow-hidden rounded-card border bg-surface-muted md:grid-cols-[1.3fr_1fr]">
 					<div className="order-2 px-6 py-6 md:order-1 md:px-10 md:py-10">
 						{title && <h2 className="text-h3 text-balance">{title}</h2>}
@@ -32,7 +32,7 @@ export function Banner({ config, locale }: SectionComponentProps) {
 						{cta && (
 							<Link
 								href={href}
-								className="focus-flat mt-5 inline-flex h-12 items-center gap-2 rounded-md border border-transparent bg-primary px-6 text-body font-medium text-primary-foreground outline-offset-2 transition-colors hover:bg-accent-700"
+								className="focus-visible:focus-flat mt-5 inline-flex h-12 items-center gap-2 rounded-md border border-transparent bg-primary px-6 text-body font-medium text-primary-foreground outline-offset-2 transition-colors hover:bg-accent-700"
 							>
 								{cta}
 								<ArrowRight className="size-4" aria-hidden="true" />
@@ -55,7 +55,7 @@ export function Banner({ config, locale }: SectionComponentProps) {
 export function BannerSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<Skeleton className="aspect-[16/9] w-full rounded-card md:h-64" />
 			</div>
 		</section>

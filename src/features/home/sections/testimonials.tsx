@@ -21,7 +21,7 @@ export async function Testimonials({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b bg-surface-muted" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<h2 className="text-h3">{title}</h2>
 				<ul className="mt-6 grid gap-4 md:grid-cols-3">
 					{items.map((item, i) => {
@@ -60,7 +60,7 @@ export async function Testimonials({ config, locale }: SectionComponentProps) {
 export function TestimonialsSkeleton() {
 	return (
 		<section className="border-b bg-surface-muted" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-12">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-12">
 				<Skeleton className="h-7 w-36" />
 				<ul className="mt-6 grid gap-4 md:grid-cols-3">
 					{Array.from({ length: 3 }).map((_, i) => (

@@ -86,7 +86,7 @@ export default async function HomepageBuilderPage({
 						</div>
 						<button
 							type="submit"
-							className="focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
+							className="focus-visible:focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700"
 						>
 							{bn ? "যোগ করুন" : "Add"}
 						</button>

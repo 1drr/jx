@@ -37,7 +37,9 @@ test("mobile bottom nav is visible with safe-area bar; desktop hides it", async 
     await expect(nav).toBeHidden();
   } else {
     await expect(nav).toBeVisible();
-    await expect(nav.getByRole("button", { name: "কার্ট" })).toBeVisible();
+    // The cart tile now navigates to the full cart page (drawer stays
+    // reachable from the header icon).
+    await expect(nav.getByRole("link", { name: "কার্ট" })).toBeVisible();
   }
 });
 
@@ -91,11 +93,19 @@ test("search sheet opens on mobile and search page returns results", async ({ pa
 test("PDP lists per-variant color/size rows", async ({ page }) => {
   const variant = await firstVariant(page);
   await page.goto("/products/urban-runner");
-  await expect(page.getByText(`${variant.colorName} / ${variant.size}`).first()).toBeVisible();
+  // The retail buy box: a color swatch (aria-labeled) and a size grid
+  // button per variant size, with live stock states.
+  await expect(page.getByRole("button", { name: variant.colorName })).toBeVisible();
+  await expect(page.getByRole("button", { name: variant.size, exact: true }).first()).toBeVisible();
 });
 
 test("language switcher flips to English and back", async ({ page }) => {
   await page.goto("/");
+  // The switcher lives in the utility bar (≥md) and in the category
+  // drawer on mobile — open the drawer first there.
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await page.getByRole("button", { name: "মেনু খুলুন" }).click();
+  }
   await page.getByRole("button", { name: "ভাষা পরিবর্তন" }).click();
   await page.getByRole("menuitem", { name: /English/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

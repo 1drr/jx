@@ -6,6 +6,7 @@
 import type { ComponentType } from "react";
 import type { Locale } from "@/i18n/routing";
 import { Hero, HeroSkeleton } from "./hero";
+import { PromoTiles, PromoTilesSkeleton } from "./promo-tiles";
 import { CategoryTiles, CategoryTilesSkeleton } from "./category-tiles";
 import { ProductCarousel, ProductCarouselSkeleton } from "./product-carousel";
 import { Banner, BannerSkeleton } from "./banner";
@@ -29,6 +30,7 @@ export interface SectionEntry {
 
 export const SECTION_REGISTRY: Record<SectionType, SectionEntry> = {
 	hero: { Component: Hero, Skeleton: HeroSkeleton },
+	promo_tiles: { Component: PromoTiles, Skeleton: PromoTilesSkeleton },
 	category_tiles: { Component: CategoryTiles, Skeleton: CategoryTilesSkeleton },
 	product_carousel: { Component: ProductCarousel, Skeleton: ProductCarouselSkeleton },
 	banner: { Component: Banner, Skeleton: BannerSkeleton },

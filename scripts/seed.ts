@@ -577,7 +577,47 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
   {
     key: "hero",
     type: "hero",
-    config: { imageKey: "content/hero-1200.webp" },
+    config: {
+      imageKey: "content/hero-1200.webp",
+      slides: [
+        {
+          eyebrowBn: "নতুন সিজন · নতুন আগমন", eyebrowEn: "New season · New arrivals",
+          titleBn: "আরামে হাঁটুন, গর্বে হাঁটুন", titleEn: "Walk comfortable, walk proud",
+          subtitleBn: "প্রতিটি মডেল প্রতিটি রঙ ও সাইজে — লাইভ স্টক আর ক্যাশ অন ডেলিভারি সুবিধায়।",
+          subtitleEn: "Every model in every color and size — with live stock and cash on delivery.",
+          ctaLabelBn: "শপিং শুরু করুন", ctaLabelEn: "Shop now",
+          href: "/products", imageKey: "content/hero-1200.webp", mobileImageKey: "content/look1.webp",
+        },
+        {
+          eyebrowBn: "ঈদ কালেকশন ২০২৬", eyebrowEn: "Eid Collection 2026",
+          titleBn: "উৎসবের জন্য প্রিমিয়াম ফরমাল", titleEn: "Premium formal for the festive season",
+          subtitleBn: "চামড়ার ফিনিশ, আরামদায়ক ফিট — ঈদের প্রতিটি মুহূর্তের জন্য।",
+          subtitleEn: "Leather finishes and a comfortable fit for every Eid moment.",
+          ctaLabelBn: "কালেকশন দেখুন", ctaLabelEn: "Shop the collection",
+          href: "/products?category=formal", imageKey: "content/look3.webp", mobileImageKey: "content/look3.webp",
+        },
+        {
+          eyebrowBn: "স্ট্রিট স্টাইল", eyebrowEn: "Street style",
+          titleBn: "প্রতিদিনের স্নিকার্স", titleEn: "Everyday sneakers, every color",
+          subtitleBn: "ক্যানভাস থেকে রানিং — স্টক লাইভ, সাইজ সব আছে।",
+          subtitleEn: "Canvas to running — live stock, every size.",
+          ctaLabelBn: "স্নিকার্স দেখুন", ctaLabelEn: "Shop sneakers",
+          href: "/products?category=sneakers", imageKey: "content/look4.webp", mobileImageKey: "content/look4.webp",
+        },
+      ],
+    },
+  },
+  {
+    key: "promo-tiles",
+    type: "promo_tiles",
+    config: {
+      tiles: [
+        { titleBn: "মেন", titleEn: "Men", href: "/products?category=men", imageKey: "categories/men.webp" },
+        { titleBn: "উমেন", titleEn: "Women", href: "/products?category=women", imageKey: "categories/women.webp" },
+        { titleBn: "কিডস", titleEn: "Kids", href: "/products?category=kids", imageKey: "categories/kids.webp" },
+        { titleBn: "সেল", titleEn: "Sale", href: "/products?sale=1", imageKey: "content/look2.webp" },
+      ],
+    },
   },
   {
     key: "value-props",
@@ -609,7 +649,16 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
   {
     key: "best-sellers",
     type: "product_carousel",
-    config: { eyebrowBn: "জনপ্রিয়", eyebrowEn: "Popular", titleBn: "বেস্ট সেলার", titleEn: "Best sellers", source: "featured", layout: "grid", limit: 8 },
+    config: {
+      eyebrowBn: "জনপ্রিয়", eyebrowEn: "Popular",
+      titleBn: "বেস্ট সেলার", titleEn: "Best sellers",
+      source: "featured", layout: "grid", limit: 8,
+      tabs: [
+        { labelBn: "মেন", labelEn: "Men", source: "category:men", limit: 8 },
+        { labelBn: "উমেন", labelEn: "Women", source: "category:women", limit: 8 },
+        { labelBn: "কিডস", labelEn: "Kids", source: "category:kids", limit: 8 },
+      ],
+    },
   },
   { key: "brand-strip", type: "brand_strip", config: {} },
   {

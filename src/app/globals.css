@@ -239,6 +239,11 @@
   html.dark {
     color-scheme: dark;
   }
+  /* Bangla needs more leading than the Latin defaults wherever text is
+     explicitly marked lang="bn" (headings keep their own tracking). */
+  [lang="bn"] {
+    line-height: 1.8;
+  }
   body {
     background: var(--color-background);
     color: var(--color-foreground);
@@ -261,14 +266,6 @@
 }
 
 @layer utilities {
-  .focus-flat {
-    outline: 2px solid var(--color-accent-600);
-    outline-offset: 2px;
-  }
-  .focus-flat-inset {
-    outline: 2px solid var(--color-accent-600);
-    outline-offset: -2px;
-  }
   .bg-surface {
     background-color: var(--color-surface);
   }
@@ -304,4 +301,38 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ═══════════════════════ Retail layout system ═══════════════════════
+   max 1280px content, 16px gutters on mobile / 32px desktop, section
+   rhythm 48px mobile / 96px desktop. Focus utilities are variant-capable
+   (@utility) so they apply on :focus-visible only — never as permanent
+   decoration on plain text. */
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+@utility section-y {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  @media (width >= 48rem) {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+@utility focus-flat {
+  outline: 2px solid var(--color-accent-600);
+  outline-offset: 2px;
+}
+@utility focus-flat-inset {
+  outline: 2px solid var(--color-accent-600);
+  outline-offset: -2px;
+}
+@utility tnum {
+  font-variant-numeric: tabular-nums;
 }

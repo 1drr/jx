@@ -37,7 +37,7 @@ export function Price({
       : 0;
 
   return (
-    <span className={cn("inline-flex flex-wrap items-baseline gap-2", className)}>
+    <span className={cn("inline-flex flex-wrap items-baseline gap-2 tnum", className)}>
       <span className={cn(sizeClasses[size], "text-text")}>{fmt(price)}</span>
       {hasDiscount && (
         <>

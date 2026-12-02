@@ -32,7 +32,7 @@ export default async function AccountRegisterPage({
       <CustomerRegisterForm locale={locale} siteKey={siteKey} />
       <p className="mt-6 text-center text-sm text-muted-c">
         {bn ? "অ্যাকাউন্ট আছে?" : "Already registered?"}{" "}
-        <Link href="/account/login" className="focus-flat rounded-pill px-1 underline hover:bg-muted">
+        <Link href="/account/login" className="focus-visible:focus-flat rounded-pill px-1 underline hover:bg-muted">
           {bn ? "লগ ইন" : "Log in"}
         </Link>
       </p>

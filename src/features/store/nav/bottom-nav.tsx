@@ -14,7 +14,7 @@ import { useCart } from "@/features/cart/cart-context";
 export function BottomNav() {
   const t = useTranslations("nav");
   const pathname = usePathname();
-  const { count, openCart } = useCart();
+  const { count } = useCart();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -70,7 +70,7 @@ export function BottomNav() {
       {item(t("home"), "/", Home, isActive("/"))}
       {item(t("shop"), "/products", Store, isActive("/products"))}
       {item(t("searchLabel"), "/search", Search, isActive("/search"))}
-      {item(t("cart"), "#cart", ShoppingCart, false, count, () => openCart())}
+      {item(t("cart"), "/cart", ShoppingCart, isActive("/cart"), count)}
       {item(t("account"), "/account", UserRound, isActive("/account"))}
     </nav>
   );

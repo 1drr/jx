@@ -4,13 +4,15 @@ import { MediaImage } from "@/components/media/media-image";
 import { Link } from "@/i18n/routing";
 import { getStoreSettings } from "@/features/store/data";
 import { pick } from "./registry-types";
+import { HeroSlider, type HeroSlide } from "./hero-slider";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SectionComponentProps } from "./registry";
 
 /**
- * Hero — large display typography, one strong image, two CTAs. Copy comes
- * from the section config (Homepage Builder), falling back to the settings
- * overrides and i18n defaults; the image is an R2 media key.
+ * Hero — full-width slider (Homepage Builder `slides` JSON; autoplay with
+ * pause, swipe, dots, per-slide CTA and optional mobile crop) with a
+ * single-slide fallback. Copy comes from the section config, falling back
+ * to the settings overrides and i18n defaults; images are R2 media keys.
  */
 export async function Hero({ config, locale }: SectionComponentProps) {
 	const t = await getTranslations("home.hero");
@@ -20,7 +22,11 @@ export async function Hero({ config, locale }: SectionComponentProps) {
 		titleBn?: string; titleEn?: string;
 		subtitleBn?: string; subtitleEn?: string;
 		imageKey?: string | null;
+		slides?: HeroSlide[];
 	};
+
+	// Multi-slide mode — the Builder can pass any number of slides.
+	const slides = Array.isArray(c.slides) ? c.slides.filter((s) => s && (s.titleBn || s.titleEn)) : [];
 
 	const titleBn = c.titleBn || settings.heroTitleBn || t("title");
 	const titleEn = c.titleEn || settings.heroTitleEn || t("title");
@@ -29,9 +35,19 @@ export async function Hero({ config, locale }: SectionComponentProps) {
 	const eyebrow = pick(locale, c.eyebrowBn, c.eyebrowEn) || t("eyebrow");
 	const imageSrc = c.imageKey ? `/api/media/${c.imageKey}` : "/hero/hero-1200.webp";
 
+	if (slides.length > 1) {
+		return (
+			<section className="border-b bg-surface-muted" aria-label={t("imageAlt")}>
+				<div className="container-x section-y">
+					<HeroSlider slides={slides} />
+				</div>
+			</section>
+		);
+	}
+
 	return (
 		<section className="border-b bg-surface-muted">
-			<div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-10 md:py-16">
+			<div className="container-x section-y grid items-center gap-6 md:grid-cols-2 md:gap-10">
 				<div className="order-2 md:order-1">
 					<p className="text-overline uppercase text-accent-700">
 						<Sparkles className="mr-1 inline size-3.5" aria-hidden="true" />
@@ -48,14 +64,14 @@ export async function Hero({ config, locale }: SectionComponentProps) {
 					<div className="mt-6 flex flex-wrap gap-3">
 						<Link
 							href="/products"
-							className="inline-flex h-13 items-center gap-2 rounded-md border border-transparent bg-primary px-6 text-body font-medium text-primary-foreground transition-colors duration-150 outline-offset-2 hover:bg-accent-700"
+							className="focus-visible:focus-flat inline-flex h-12 items-center gap-2 rounded-md border border-transparent bg-primary px-6 text-body font-medium text-primary-foreground outline-offset-2 transition-colors duration-150 hover:bg-accent-700"
 						>
 							{t("shopNow")}
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</Link>
 						<Link
 							href="/products?sort=newest"
-							className="inline-flex h-13 items-center gap-2 rounded-md border border-border-strong bg-surface-raised px-6 text-body font-medium text-text transition-colors duration-150 outline-offset-2 hover:border-accent-600 hover:text-accent-700"
+							className="focus-visible:focus-flat inline-flex h-12 items-center gap-2 rounded-md border border-border-strong bg-surface-raised px-6 text-body font-medium text-text outline-offset-2 transition-colors duration-150 hover:border-accent-600 hover:text-accent-700"
 						>
 							{t("newArrivals")}
 						</Link>
@@ -81,14 +97,14 @@ export async function Hero({ config, locale }: SectionComponentProps) {
 export function HeroSkeleton() {
 	return (
 		<section className="border-b bg-surface-muted" aria-hidden="true">
-			<div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 py-8 md:grid-cols-2 md:gap-10 md:py-16">
+			<div className="container-x section-y grid items-center gap-6 md:grid-cols-2 md:gap-10">
 				<div className="order-2 space-y-4 md:order-1">
 					<Skeleton className="h-3 w-28" />
 					<Skeleton className="h-12 w-4/5" />
 					<Skeleton className="h-5 w-full max-w-lg" />
 					<div className="flex gap-3 pt-2">
-						<Skeleton className="h-13 w-36 rounded-md" />
-						<Skeleton className="h-13 w-36 rounded-md" />
+						<Skeleton className="h-12 w-36 rounded-md" />
+						<Skeleton className="h-12 w-36 rounded-md" />
 					</div>
 				</div>
 				<Skeleton className="order-1 aspect-[3/2] w-full rounded-card md:order-2" />

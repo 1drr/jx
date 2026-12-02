@@ -95,6 +95,7 @@ export const productCardColumns = {
   brandName: brands.name,
   brandSlug: brands.slug,
   categoryNameBn: childCategory.nameBn,
+  categoryNameEn: childCategory.nameEn,
   categorySlug: childCategory.slug,
   imageKey: primaryImageSql,
   imageKey2: secondImageSql,
@@ -115,6 +116,7 @@ export type ProductCard = {
   brandName: string | null;
   brandSlug: string | null;
   categoryNameBn: string | null;
+  categoryNameEn: string | null;
   categorySlug: string | null;
   imageKey: string | null;
   imageKey2: string | null;
@@ -375,4 +377,68 @@ export function searchProductsBySkuPrefix(db: Db, prefix: string) {
     .innerJoin(products, eq(productVariants.productId, products.id))
     .where(like(productVariants.sku, `${prefix}%`))
     .limit(20);
+}
+
+/* ─────────────────────────── listing facets ─────────────────────────── */
+
+export interface FilterFacets {
+  categories: { slug: string; nameBn: string; nameEn: string; count: number }[];
+  brands: { slug: string; name: string; count: number }[];
+  sizes: { size: string; count: number }[];
+  genders: { value: string; count: number }[];
+}
+
+/**
+ * Listing filter facets — per-option product counts (active products only;
+ * sizes count products with stock). Powers the desktop filter sidebar and
+ * the mobile filter panel with real numbers, not decoration.
+ */
+export async function getFilterFacets(db: Db): Promise<FilterFacets> {
+  const [catRows, brandRows, sizeRows, genderRows] = await Promise.all([
+    db
+      .select({
+        slug: childCategory.slug,
+        nameBn: childCategory.nameBn,
+        nameEn: childCategory.nameEn,
+        n: sql<number>`count(*)`,
+      })
+      .from(products)
+      .innerJoin(childCategory, eq(products.categoryId, childCategory.id))
+      .where(eq(products.status, "active"))
+      .groupBy(childCategory.slug, childCategory.nameBn, childCategory.nameEn),
+    db
+      .select({ slug: brands.slug, name: brands.name, n: sql<number>`count(*)` })
+      .from(products)
+      .innerJoin(brands, eq(products.brandId, brands.id))
+      .where(eq(products.status, "active"))
+      .groupBy(brands.slug, brands.name),
+    db
+      .select({
+        size: productVariants.size,
+        n: sql<number>`count(distinct ${productVariants.productId})`,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(productVariants.productId, products.id))
+      .where(
+        and(
+          eq(products.status, "active"),
+          sql`product_variants.stock_quantity > 0`,
+        ),
+      )
+      .groupBy(productVariants.size),
+    db
+      .select({ value: products.gender, n: sql<number>`count(*)` })
+      .from(products)
+      .where(eq(products.status, "active"))
+      .groupBy(products.gender),
+  ]);
+
+  return {
+    categories: catRows.map((r) => ({ slug: r.slug, nameBn: r.nameBn, nameEn: r.nameEn, count: r.n })),
+    brands: brandRows.map((r) => ({ slug: r.slug, name: r.name, count: r.n })),
+    sizes: sizeRows
+      .map((r) => ({ size: r.size, count: r.n }))
+      .sort((a, b) => Number.parseFloat(a.size) - Number.parseFloat(b.size)),
+    genders: genderRows.map((r) => ({ value: r.value, count: r.n })),
+  };
 }

@@ -36,7 +36,7 @@ export function ActionForm({
 				<button
 					type="submit"
 					disabled={pending}
-					className="focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 transition-colors hover:bg-accent-700 disabled:opacity-60"
+					className="focus-visible:focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 transition-colors hover:bg-accent-700 disabled:opacity-60"
 				>
 					{pending ? "…" : submitLabel}
 				</button>
@@ -78,7 +78,7 @@ export function PreviewLinkButton({
 			<button
 				type="submit"
 				disabled={pending}
-				className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-60"
+				className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-60"
 			>
 				{pending ? "…" : "Preview as customer"}
 			</button>
@@ -87,7 +87,7 @@ export function PreviewLinkButton({
 					href={state.message}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="focus-flat rounded-pill border px-3 py-2 text-caption font-medium text-accent-700 outline-offset-2 underline"
+					className="focus-visible:focus-flat rounded-pill border px-3 py-2 text-caption font-medium text-accent-700 outline-offset-2 underline"
 				>
 					Open preview ↗
 				</a>

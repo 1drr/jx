@@ -36,14 +36,18 @@ export default async function StoreHomePage({
 	return (
 		<div className="pb-6">
 			{previewing && <PreviewBanner />}
-			{sections.map((section) => {
+			{sections.map((section, i) => {
 				const entry = getSectionEntry(section.type);
 				if (!entry) return null; // unknown type (e.g. older deploy) — skip
 				const { Component, Skeleton } = entry;
+				// Retail rhythm: alternate white / light-gray section grounds
+				// (content separation without shadows).
 				return (
-					<Suspense key={section.id} fallback={<Skeleton />}>
-						<Component config={section.config} locale={locale} />
-					</Suspense>
+					<div key={section.id} className={i % 2 === 1 ? "bg-surface" : undefined}>
+						<Suspense fallback={<Skeleton />}>
+							<Component config={section.config} locale={locale} />
+						</Suspense>
+					</div>
 				);
 			})}
 		</div>

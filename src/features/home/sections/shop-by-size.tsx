@@ -20,7 +20,7 @@ export async function ShopBySize({ config, locale }: SectionComponentProps) {
 
 	return (
 		<section className="border-b" aria-label={title}>
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10">
 				<h2 className="text-h4">{title}</h2>
 				<p className="mt-1 text-body-sm text-muted-c">
 					{pick(locale, c.subtitleBn, c.subtitleEn) || t("subtitle")}
@@ -30,7 +30,7 @@ export async function ShopBySize({ config, locale }: SectionComponentProps) {
 						<li key={size}>
 							<Link
 								href={`/products?size=${size}`}
-								className="focus-flat rounded-pill outline-offset-2"
+								className="focus-visible:focus-flat rounded-pill outline-offset-2"
 							>
 								<Chip className="h-10 px-5">{t("sizeLabel", { size })}</Chip>
 							</Link>
@@ -45,7 +45,7 @@ export async function ShopBySize({ config, locale }: SectionComponentProps) {
 export function ShopBySizeSkeleton() {
 	return (
 		<section className="border-b" aria-hidden="true">
-			<div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
+			<div className="mx-auto w-full max-w-7xl px-4 py-8 md:py-10">
 				<Skeleton className="h-6 w-40" />
 				<ul className="mt-4 flex flex-wrap gap-2">
 					{Array.from({ length: 8 }).map((_, i) => (

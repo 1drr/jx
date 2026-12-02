@@ -34,7 +34,7 @@ export function ProductGrid({ products }: { products: ProductCard[] }) {
           </div>
           <Link
             href={`/products/${p.slug}`}
-            className="focus-flat mt-4 inline-flex min-h-11 items-center rounded-pill border px-6 font-medium hover:bg-muted"
+            className="focus-visible:focus-flat mt-4 inline-flex min-h-11 items-center rounded-pill border px-6 font-medium hover:bg-muted"
           >
             {t("viewProduct")}
           </Link>

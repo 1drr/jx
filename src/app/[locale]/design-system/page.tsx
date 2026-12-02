@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  */
 function DesignSystemContent({ themePref }: { themePref: ThemePref }) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 px-4 py-10">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-14 px-4 py-10">
       <header className="flex flex-col gap-4 border-b border-border pb-10 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-overline text-muted-c uppercase">Juta Ghor · internal</p>

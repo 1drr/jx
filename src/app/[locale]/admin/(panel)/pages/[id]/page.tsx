@@ -67,7 +67,7 @@ export default async function AdminPageEditor({
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<Link href="/admin/pages" className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted">
+					<Link href="/admin/pages" className="focus-visible:focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted">
 						← {bn ? "পেজ লিস্ট" : "Pages"}
 					</Link>
 					<PreviewLinkButton locale={locale} path={page.slug} />
@@ -132,14 +132,14 @@ export default async function AdminPageEditor({
 			<section className="flex flex-wrap gap-2">
 				<form action={publishPageAction}>
 					<input type="hidden" name="id" value={page.id} />
-					<button type="submit" disabled={!canManage} className="focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700 disabled:opacity-50">
+					<button type="submit" disabled={!canManage} className="focus-visible:focus-flat min-h-11 rounded-pill border border-transparent bg-primary px-5 text-sm font-medium text-primary-foreground outline-offset-2 hover:bg-accent-700 disabled:opacity-50">
 						{bn ? "প্রকাশ করুন (লাইভ)" : "Publish (goes live)"}
 					</button>
 				</form>
 				{draft && (
 					<form action={discardPageDraftAction}>
 						<input type="hidden" name="id" value={page.id} />
-						<button type="submit" disabled={!canManage} className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-50">
+						<button type="submit" disabled={!canManage} className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium outline-offset-2 hover:bg-muted disabled:opacity-50">
 							{bn ? "খসড়া বাতিল" : "Discard draft"}
 						</button>
 					</form>
@@ -151,7 +151,7 @@ export default async function AdminPageEditor({
 					}}
 				>
 					<input type="hidden" name="id" value={page.id} />
-					<button type="submit" disabled={!canManage} className="focus-flat min-h-11 rounded-pill border border-danger-600/40 px-4 text-sm font-medium text-danger-700 outline-offset-2 hover:bg-danger-50 disabled:opacity-50">
+					<button type="submit" disabled={!canManage} className="focus-visible:focus-flat min-h-11 rounded-pill border border-danger-600/40 px-4 text-sm font-medium text-danger-700 outline-offset-2 hover:bg-danger-50 disabled:opacity-50">
 						{bn ? "মুছুন" : "Delete"}
 					</button>
 				</form>
@@ -169,7 +169,7 @@ export default async function AdminPageEditor({
 								<form action={restorePageVersionAction}>
 									<input type="hidden" name="id" value={page.id} />
 									<input type="hidden" name="versionId" value={ver.id} />
-									<button type="submit" disabled={!canManage} className="focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-50">
+									<button type="submit" disabled={!canManage} className="focus-visible:focus-flat rounded-pill border px-3 py-1.5 text-caption font-medium outline-offset-2 hover:bg-muted disabled:opacity-50">
 										{bn ? "এই ভার্সনে ফিরুন" : "Restore"}
 									</button>
 								</form>

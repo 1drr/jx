@@ -32,7 +32,7 @@ export default async function AccountLoginPage({
       <CustomerLoginForm locale={locale} siteKey={siteKey} />
       <p className="mt-6 text-center text-sm text-muted-c">
         {bn ? "নতুন?" : "New here?"}{" "}
-        <Link href="/account/register" className="focus-flat rounded-pill px-1 underline hover:bg-muted">
+        <Link href="/account/register" className="focus-visible:focus-flat rounded-pill px-1 underline hover:bg-muted">
           {bn ? "অ্যাকাউন্ট খুলুন" : "Create an account"}
         </Link>
       </p>

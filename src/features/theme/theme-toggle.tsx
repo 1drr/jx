@@ -59,7 +59,7 @@ export function ThemeToggle({
         onClick={toggle}
         aria-label={label}
         className={cn(
-          "focus-flat-inset flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 transition-colors hover:bg-secondary",
+          "focus-visible:focus-flat-inset flex w-full cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-body font-medium text-text outline-offset-2 transition-colors hover:bg-secondary",
           className,
         )}
       >

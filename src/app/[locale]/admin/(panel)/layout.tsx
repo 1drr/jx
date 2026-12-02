@@ -64,7 +64,7 @@ export default async function AdminPanelLayout({
           <form action={logoutAdminAction}>
             <button
               type="submit"
-              className="focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
+              className="focus-visible:focus-flat min-h-11 rounded-pill border px-4 text-sm font-medium hover:bg-muted"
             >
               {bn ? "লগ আউট" : "Log out"}
             </button>
@@ -72,7 +72,7 @@ export default async function AdminPanelLayout({
           <form action={logoutEverywhereAdminAction}>
             <button
               type="submit"
-              className="focus-flat min-h-11 rounded-pill border border-danger-600/40 px-4 text-sm font-medium text-danger-700 hover:bg-danger-50"
+              className="focus-visible:focus-flat min-h-11 rounded-pill border border-danger-600/40 px-4 text-sm font-medium text-danger-700 hover:bg-danger-50"
               title={bn ? "সব ডিভাইস থেকে লগ আউট" : "Invalidate every session"}
             >
               {bn ? "সব ডিভাইস লগ আউট" : "Log out everywhere"}
@@ -84,6 +84,7 @@ export default async function AdminPanelLayout({
       <nav aria-label="admin modules" className="mt-6 flex flex-wrap gap-2">
         {[
           { href: "/admin", label: bn ? "ড্যাশবোর্ড" : "Dashboard", show: true },
+          { href: "/admin/orders", label: bn ? "অর্ডার" : "Orders", show: can(session, "orders:read") },
           { href: "/admin/products", label: bn ? "প্রোডাক্ট" : "Products", show: can(session, "products:read") },
           { href: "/admin/homepage", label: bn ? "হোমপেজ বিল্ডার" : "Homepage", show: can(session, "content:read") },
           { href: "/admin/pages", label: bn ? "পেজ" : "Pages", show: can(session, "content:read") },
@@ -97,7 +98,7 @@ export default async function AdminPanelLayout({
             <a
               key={item.href}
               href={item.href}
-              className="focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
+              className="focus-visible:focus-flat rounded-pill border px-4 py-2 text-sm font-medium outline-offset-2 hover:bg-muted"
             >
               {item.label}
             </a>

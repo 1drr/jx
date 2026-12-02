@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/routing";
 
 export const SECTION_TYPES = [
 	"hero",
+	"promo_tiles",
 	"category_tiles",
 	"product_carousel",
 	"banner",
@@ -30,6 +31,19 @@ export interface HeroConfig {
 	subtitleBn?: string;
 	subtitleEn?: string;
 	imageKey?: string | null;
+	/** Multi-slide mode — see hero-slider.tsx. */
+	slides?: import("./hero-slider").HeroSlide[];
+}
+
+export interface PromoTileItem {
+	titleBn?: string;
+	titleEn?: string;
+	href?: string;
+	imageKey?: string | null;
+}
+
+export interface PromoTilesConfig {
+	tiles: PromoTileItem[];
 }
 
 export interface CategoryTilesConfig {
@@ -46,6 +60,8 @@ export interface ProductCarouselConfig {
 	source: string;
 	layout: "carousel" | "grid";
 	limit: number;
+	/** Tabbed mode (Men / Women / Kids) — overrides `source` per tab. */
+	tabs?: { labelBn: string; labelEn: string; source: string; limit?: number }[];
 }
 
 export interface BannerConfig {
@@ -154,6 +170,18 @@ export const SECTION_DEFS: Record<SectionType, SectionDef> = {
 			{ name: "title", labelBn: "শিরোনাম", labelEn: "Title", type: "text" },
 			{ name: "subtitle", labelBn: "সাবটাইটেল", labelEn: "Subtitle", type: "textarea" },
 			{ name: "imageKey", labelBn: "হিরো ছবি", labelEn: "Hero image", type: "image", single: true },
+			{ name: "slides", labelBn: "স্লাইড লিস্ট (JSON — একাধিক হলে স্লাইডার)", labelEn: "Slides (JSON — slider when 2+)", type: "json", single: true },
+		],
+	},
+	promo_tiles: {
+		type: "promo_tiles",
+		labelBn: "প্রোমো টাইল গ্রিড",
+		labelEn: "Promo tile grid",
+		descriptionBn: "হিরোর নিচে ২–৪টা ছবি টাইল (Men/Women/Kids/Sale স্টাইল)",
+		descriptionEn: "2–4 image tiles under the hero (Men/Women/Kids/Sale pattern)",
+		defaults: { tiles: [] },
+		fields: [
+			{ name: "tiles", labelBn: "টাইল লিস্ট (JSON)", labelEn: "Tiles (JSON)", type: "json", single: true },
 		],
 	},
 	category_tiles: {
@@ -199,6 +227,7 @@ export const SECTION_DEFS: Record<SectionType, SectionDef> = {
 				],
 			},
 			{ name: "limit", labelBn: "সংখ্যা", labelEn: "Count", type: "number", single: true },
+			{ name: "tabs", labelBn: "ট্যাব লিস্ট (JSON — থাকলে ট্যাবড ভিউ)", labelEn: "Tabs (JSON — tabbed view when set)", type: "json", single: true },
 		],
 	},
 	banner: {

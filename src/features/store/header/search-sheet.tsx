@@ -47,12 +47,12 @@ export function SearchBox() {
 
   return (
     <>
-      {/* Desktop inline form */}
+      {/* Desktop inline form — wide and prominent in the header */}
       <form
         action="/search"
         role="search"
         onSubmit={submit}
-        className="hidden w-56 items-center gap-2 rounded-pill border border-border bg-surface-raised px-3 focus-within:border-accent-600 md:flex lg:w-64"
+        className="hidden w-full items-center gap-2 rounded-pill border border-border bg-surface-raised px-4 focus-within:border-accent-600 md:flex lg:max-w-lg"
       >
         <Search className="size-4 shrink-0 text-muted-c" aria-hidden="true" />
         <input
@@ -116,7 +116,7 @@ export function SearchBox() {
                   <Link
                     href={`/search?q=${encodeURIComponent(term)}`}
                     onClick={() => setOpen(false)}
-                    className="focus-flat inline-flex h-8 items-center rounded-pill border border-border bg-surface-raised px-3 text-body-sm text-text outline-offset-2 transition-colors hover:border-border-strong hover:bg-secondary"
+                    className="focus-visible:focus-flat inline-flex h-8 items-center rounded-pill border border-border bg-surface-raised px-3 text-body-sm text-text outline-offset-2 transition-colors hover:border-border-strong hover:bg-secondary"
                   >
                     {term}
                   </Link>

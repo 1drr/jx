@@ -64,7 +64,7 @@ export default async function AdminProductsPage({
 				{rows.map((p) => (
 					<li key={p.id} className="rounded-card border bg-surface-raised p-4">
 						<div className="flex flex-wrap items-center justify-between gap-2">
-							<a href={`/admin/products`} className="focus-visible:focus-flat rounded-sm font-semibold text-text outline-offset-2">
+							<a href={`/admin/products/${p.id}`} className="focus-visible:focus-flat rounded-sm font-semibold text-text outline-offset-2">
 								<span lang="bn">{p.nameBn}</span> · {p.nameEn}
 							</a>
 							<span className="rounded-pill border px-2 py-0.5 text-caption text-muted-c">

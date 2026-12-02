@@ -4,6 +4,7 @@ import { getAdminSession, ADMIN_COOKIE } from "@/lib/auth/session";
 import { can, type AdminRole } from "@/lib/auth/permissions";
 import { logoutAdminAction, logoutEverywhereAdminAction } from "@/lib/auth/admin-actions";
 import { getCurrentThemePref } from "@/lib/theme/server";
+import { hasDemoData } from "@/lib/db/repos/demo";
 import { ThemeToggle } from "@/features/theme/theme-toggle";
 import type { Locale } from "@/i18n/routing";
 
@@ -37,8 +38,20 @@ export default async function AdminPanelLayout({
     staff: bn ? "স্টাফ" : "Staff",
   };
 
+  const showDemoBanner = await hasDemoData();
+
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
+      {showDemoBanner && (
+        <aside className="mb-6 rounded-card border border-accent-600 bg-accent-50 px-4 py-3 text-body-sm" role="status">
+          <p className="font-semibold text-accent-800">{bn ? "ডেমো ডেটা লোড আছে" : "Demo data is loaded"}</p>
+          <p className="mt-1 text-muted-c">
+            {bn
+              ? "ক্যাটালগ, হোমপেজ কনটেন্ট ও রিভিউ ডেমো প্লেসহোল্ডার — Settings > Demo data থেকে মুছুন।"
+              : "Catalog, homepage content and reviews are demo placeholders — remove them in Settings > Demo data."}
+          </p>
+        </aside>
+      )}
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">

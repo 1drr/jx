@@ -101,6 +101,8 @@ export const products = sqliteTable(
     isFeatured: integer("is_featured", { mode: "boolean" })
       .notNull()
       .default(false),
+    /** Demo-catalog row (purgeable as one block from Admin > Demo data). */
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
     createdAt: integer("created_at", { mode: "timestamp" })
@@ -212,6 +214,9 @@ export const productImages = sqliteTable(
     isPrimary: integer("is_primary", { mode: "boolean" })
       .notNull()
       .default(false),
+    /** Demo placeholder — replaced (and its R2 objects deleted) when the
+     *  owner attaches a real photo to the color. */
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [
     index("product_images_product_idx").on(t.productId),
@@ -712,6 +717,49 @@ export const inventoryMovements = sqliteTable(
   ],
 );
 
+/* ─────────────────────────── REVIEWS + MEDIA CREDITS ─────────────────────────── */
+
+/** Per-product customer reviews. Seeded reviews are demo-marked. */
+export const productReviews = sqliteTable(
+	"product_reviews",
+	{
+		id: text("id").primaryKey().$defaultFn(id),
+		productId: text("product_id")
+			.notNull()
+			.references(() => products.id, { onDelete: "cascade" }),
+		authorBn: text("author_bn").notNull().default(""),
+		authorEn: text("author_en").notNull().default(""),
+		cityBn: text("city_bn").notNull().default(""),
+		cityEn: text("city_en").notNull().default(""),
+		rating: integer("rating").notNull().default(5),
+		textBn: text("text_bn").notNull().default(""),
+		textEn: text("text_en").notNull().default(""),
+		isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(true),
+		createdAt: integer("created_at", { mode: "timestamp" })
+			.notNull()
+			.$defaultFn(now),
+	},
+	(t) => [index("product_reviews_product_idx").on(t.productId, t.createdAt)],
+);
+
+/** Provenance for every marketing media object (photographer/source/license),
+ *  or an in-code credit for generated compositions. */
+export const mediaCredits = sqliteTable("media_credits", {
+	id: text("id").primaryKey().$defaultFn(id),
+	r2Key: text("r2_key").notNull().unique(),
+	title: text("title").notNull().default(""),
+	photographer: text("photographer").notNull().default(""),
+	sourceUrl: text("source_url").notNull().default(""),
+	license: text("license").notNull().default(""),
+	createdAt: integer("created_at", { mode: "timestamp" })
+		.notNull()
+		.$defaultFn(now),
+	updatedAt: integer("updated_at", { mode: "timestamp" })
+		.notNull()
+		.$defaultFn(now)
+		.$onUpdate(() => now()),
+});
+
 /* ─────────────────────────── TYPES ─────────────────────────── */
 
 export type Brand = typeof brands.$inferSelect;
@@ -724,6 +772,10 @@ export type ProductOption = typeof productOptions.$inferSelect;
 export type NewProductOption = typeof productOptions.$inferInsert;
 export type ProductVariant = typeof productVariants.$inferSelect;
 export type NewProductVariant = typeof productVariants.$inferInsert;
+export type ProductReview = typeof productReviews.$inferSelect;
+export type NewProductReview = typeof productReviews.$inferInsert;
+export type MediaCredit = typeof mediaCredits.$inferSelect;
+export type NewMediaCredit = typeof mediaCredits.$inferInsert;
 export type ProductImage = typeof productImages.$inferSelect;
 export type NewProductImage = typeof productImages.$inferInsert;
 export type SizeChartRow = typeof sizeCharts.$inferSelect;
@@ -763,6 +815,8 @@ export const homepageSections = sqliteTable(
 		id: text("id").primaryKey().$defaultFn(id),
 		/** Stable key for idempotent seeding; null for owner-created rows. */
 		seedKey: text("seed_key").unique(),
+		/** Demo section — purgeable from Admin > Demo data. */
+		isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
 		type: text("type").notNull(),
 		sort: integer("sort").notNull().default(0),
 		isVisible: integer("is_visible", { mode: "boolean" }).notNull().default(true),

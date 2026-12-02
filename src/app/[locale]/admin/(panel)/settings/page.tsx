@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getDb } from "@/lib/db";
 import { getSettings } from "@/lib/db/repos/settings";
 import { getStoreSettings } from "@/features/store/data";
@@ -8,6 +8,8 @@ import { saveStoreSettingsAction, saveThemeSettingsAction } from "@/lib/auth/con
 import { ActionForm } from "@/components/admin/action-form";
 import { ImageField } from "@/components/admin/image-field";
 import { getAdminSession } from "@/lib/auth/session";
+import { demoCounts } from "@/lib/db/repos/demo";
+import { DemoPurgeForm } from "@/components/admin/demo-purge-form";
 import { can } from "@/lib/auth/permissions";
 import type { Locale } from "@/i18n/routing";
 
@@ -36,11 +38,13 @@ export default async function AdminSettingsPage({
 	}
 	const canManage = can(session, "settings:manage");
 	const db = await getDb();
-	const [settings, theme, raw] = await Promise.all([
+	const [settings, theme, raw, counts] = await Promise.all([
 		getStoreSettings(),
 		getTheme(),
 		getSettings(db),
+		demoCounts(db),
 	]);
+	const t = await getTranslations("admin");
 
 	return (
 		<div className="grid gap-8">
@@ -224,6 +228,14 @@ export default async function AdminSettingsPage({
 				{bn ? "শেষ ক্যাশ পার্জ: " : "Last cache purge: "}
 				{typeof raw["last_cache_purge_at"] === "string" ? raw["last_cache_purge_at"] : "—"}
 			</p>
+
+			{canManage && session.role === "owner" && (
+				<section className="rounded-card border border-destructive/40 p-5">
+					<h3 className="text-h4">{t("demoTitle")}</h3>
+					<p className="mt-1 max-w-2xl text-body-sm text-muted-c">{t("demoBody")}</p>
+					<DemoPurgeForm counts={t("demoCounts", { products: counts.products, images: counts.images, reviews: counts.reviews, sections: counts.sections })} />
+				</section>
+			)}
 		</div>
 	);
 }

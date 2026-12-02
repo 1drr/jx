@@ -266,7 +266,26 @@
       "variants": "Variants",
       "inStockUnits": "Stock units"
     },
-    "protected": "This page is protected — authentication lands in a later milestone"
+    "protected": "This page is protected — authentication lands in a later milestone",
+    "demoBannerTitle": "Demo data is loaded",
+    "demoBannerBody": "The catalog, homepage content and reviews are demo placeholders. Remove them from Settings > Demo data once real content is in.",
+    "demoBannerOpen": "Open Demo data",
+    "demoTitle": "Demo data",
+    "demoBody": "Seeded demo rows (products, images, reviews, homepage sections) are marked and can be removed as one block. Real content is never touched. This also deletes the demo media files from R2.",
+    "demoCounts": "{products} demo products · {images} demo images · {reviews} demo reviews · {sections} demo sections",
+    "demoPurge": "Remove all demo data",
+    "demoPurgeConfirm": "Type DELETE to confirm — this permanently removes every demo product, image, review and homepage section, and deletes their media files. Real content stays untouched.",
+    "demoPurged": "Demo data removed — the catalog is now empty until you add real products.",
+    "demoConfirmRequired": "Confirmation required: type DELETE exactly.",
+    "mediaTitle": "Product media",
+    "mediaBody": "Attach a real photo per color. The upload replaces the demo placeholder immediately (both rows and R2 files).",
+    "mediaColorLabel": "Color",
+    "mediaCurrent": "Current images",
+    "mediaUpload": "Attach real photo",
+    "mediaSave": "Save photo",
+    "mediaSaved": "Photo attached — placeholders replaced.",
+    "mediaOpen": "Media",
+    "demoBadge": "Demo"
   },
   "wishlist": {
     "title": "Wishlist",
@@ -301,7 +320,10 @@
     "returnsBody": "Exchange any unworn pair within 7 days with the box and inserts. Exchanges are free inside Dhaka; outside Dhaka the return courier cost is shared. Refunds are issued to bKash/Nagad within 3 working days after the pair reaches us.",
     "relatedTitle": "You may also like",
     "viewAll": "View all",
-    "goToImage": "Show image {index}"
+    "goToImage": "Show image {index}",
+    "reviewsTitle": "Customer reviews",
+    "reviewsEmpty": "No reviews yet — be the first to share how it fits.",
+    "reviewsFrom": "from"
   },
   "checkout": {
     "title": "Checkout",
@@ -357,5 +379,14 @@
     "body": "The page you are looking for moved or never existed. The shoes are all still here though.",
     "backHome": "Back to home",
     "shopAll": "Shop all products"
+  },
+  "track": {
+    "title": "Track your order",
+    "body": "Enter the order number from your confirmation page (starts with JG-) to see the live status timeline.",
+    "orderNumber": "Order number",
+    "track": "Track",
+    "notFound": "No order found for {order}. Check the number on your confirmation page.",
+    "timeline": "Status timeline",
+    "continueShopping": "Continue shopping →"
   }
 }

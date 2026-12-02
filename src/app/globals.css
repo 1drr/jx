@@ -124,7 +124,7 @@
   --text-body-sm--line-height: 1.6;
   --text-body-sm--letter-spacing: 0.005em;
 
-  --text-caption: 0.8125rem;
+  --text-caption: 0.875rem; /* 14px floor — responsive harness rule */
   --text-caption--line-height: 1.55;
   --text-caption--letter-spacing: 0.01em;
 

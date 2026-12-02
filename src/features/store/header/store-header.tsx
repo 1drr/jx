@@ -96,7 +96,7 @@ export function StoreHeader({
         >
           <div className="container-x flex h-9 items-center justify-end gap-1 text-caption">
             <Link
-              href="/account"
+              href="/track"
               className="focus-visible:focus-flat-inset inline-flex h-7 items-center gap-1.5 rounded-sm px-2 text-muted-c outline-offset-2 transition-colors hover:text-text"
             >
               <MapPin className="size-3.5" aria-hidden="true" />

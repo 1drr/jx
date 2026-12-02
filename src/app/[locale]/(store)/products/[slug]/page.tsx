@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getDb } from "@/lib/db";
-import { getProductBySlug, getRelatedProducts } from "@/lib/db/repos/catalog";
+import { getProductBySlug, getRelatedProducts, listProductReviews } from "@/lib/db/repos/catalog";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
@@ -60,6 +60,8 @@ export default async function ProductPage({
   const description = bn ? p.descriptionBn : p.descriptionEn;
   const namePrimary = bn ? p.nameBn : p.nameEn;
   const nameSecondary = bn ? p.nameEn : p.nameBn;
+
+  const reviews = await listProductReviews(db, p.id);
 
   const tabs = [
     { id: "description", label: t("tabDescription"), body: description ?? "" },
@@ -156,6 +158,42 @@ export default async function ProductPage({
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Customer reviews (seeded demo reviews included) */}
+      <section className="mt-12 border-t pt-8 md:mt-16" aria-label={t("reviewsTitle")}>
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-h3">{t("reviewsTitle")}</h2>
+          {reviews.length > 0 && (
+            <p className="text-caption text-muted-c tnum">
+              {reviews.length} {t("reviewsFrom")} {reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length}/5
+            </p>
+          )}
+        </div>
+        {reviews.length === 0 ? (
+          <p className="mt-4 text-body-sm text-muted-c">{t("reviewsEmpty")}</p>
+        ) : (
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
+            {reviews.map((r) => (
+              <li key={r.id} className="rounded-card border p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-body-sm font-semibold">
+                    <span lang={bn ? "bn" : undefined}>{bn ? r.authorBn : r.authorEn}</span>
+                    <span className="ml-2 font-normal text-caption text-muted-c">
+                      {bn ? r.cityBn : r.cityEn}
+                    </span>
+                  </p>
+                  <p className="tnum text-caption font-semibold" aria-label={`${r.rating}/5`}>
+                    {r.rating}/5
+                  </p>
+                </div>
+                <p className="mt-2 text-body-sm leading-relaxed text-muted-c">
+                  <span lang={bn ? "bn" : undefined}>{bn ? r.textBn : r.textEn}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Related products */}

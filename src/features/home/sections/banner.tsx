@@ -14,7 +14,7 @@ export function Banner({ config, locale }: SectionComponentProps) {
 		titleBn?: string; titleEn?: string;
 		bodyBn?: string; bodyEn?: string;
 		ctaLabelBn?: string; ctaLabelEn?: string;
-		href?: string; imageKey?: string | null;
+		href?: string; imageKey?: string | null; mobileImageKey?: string | null;
 	};
 	const title = pick(locale, c.titleBn, c.titleEn);
 	if (!title && !c.imageKey) return null;
@@ -40,11 +40,21 @@ export function Banner({ config, locale }: SectionComponentProps) {
 						)}
 					</div>
 					<div className="order-1 h-full md:order-2">
-						<MediaImage
-							src={c.imageKey ? `/api/media/${c.imageKey}` : null}
-							alt={title}
-							className="aspect-[16/9] h-full w-full md:aspect-auto md:min-h-56"
-						/>
+						{/* 16:7-ish desktop art with a dedicated 4:5 mobile crop */}
+						<div className="h-full md:hidden">
+							<MediaImage
+								src={(c.mobileImageKey ?? c.imageKey) ? `/api/media/${c.mobileImageKey ?? c.imageKey}` : null}
+								alt={title}
+								className="aspect-[4/5] w-full"
+							/>
+						</div>
+						<div className="hidden h-full md:block">
+							<MediaImage
+								src={c.imageKey ? `/api/media/${c.imageKey}` : null}
+								alt={title}
+								className="aspect-[3/1] w-full md:aspect-auto md:min-h-56"
+							/>
+						</div>
 					</div>
 				</div>
 			</div>

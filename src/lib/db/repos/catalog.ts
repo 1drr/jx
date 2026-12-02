@@ -16,6 +16,7 @@ import {
   sizeCharts,
   type Gender,
   type ProductStatus,
+	productReviews,
 } from "@/lib/db/schema";
 
 /* ─────────────────────────── categories ─────────────────────────── */
@@ -441,4 +442,54 @@ export async function getFilterFacets(db: Db): Promise<FilterFacets> {
       .sort((a, b) => Number.parseFloat(a.size) - Number.parseFloat(b.size)),
     genders: genderRows.map((r) => ({ value: r.value, count: r.n })),
   };
+}
+
+/* ─────────────────────────── product reviews ─────────────────────────── */
+
+/** Reviews for a product, newest first (seeded demo reviews included). */
+export async function listProductReviews(db: Db, productId: string) {
+	return db
+		.select({
+			id: productReviews.id,
+			authorBn: productReviews.authorBn,
+			authorEn: productReviews.authorEn,
+			cityBn: productReviews.cityBn,
+			cityEn: productReviews.cityEn,
+			rating: productReviews.rating,
+			textBn: productReviews.textBn,
+			textEn: productReviews.textEn,
+			createdAt: productReviews.createdAt,
+		})
+		.from(productReviews)
+		.where(eq(productReviews.productId, productId))
+		.orderBy(desc(productReviews.createdAt))
+		.limit(12);
+}
+
+/**
+ * Attach an owner-uploaded photo to a product color: deletes that color's
+ * demo placeholder rows (caller removes their R2 objects) and inserts the
+ * real image as the color's primary.
+ */
+export async function saveColorImageRow(
+	db: Db,
+	productId: string,
+	colorId: string,
+	r2Key: string,
+): Promise<string[]> {
+	const demoRows = await db
+		.select({ id: productImages.id, key: productImages.r2Key })
+		.from(productImages)
+		.where(and(eq(productImages.productId, productId), eq(productImages.colorId, colorId), eq(productImages.isDemo, true)));
+	await db.delete(productImages).where(and(eq(productImages.productId, productId), eq(productImages.colorId, colorId)));
+	await db.insert(productImages).values({
+		productId,
+		colorId,
+		r2Key,
+		alt: "Product photo",
+		sortOrder: 1,
+		isPrimary: true,
+		isDemo: false,
+	});
+	return demoRows.map((r) => r.key);
 }

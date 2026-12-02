@@ -23,7 +23,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ulid } from "ulid";
 import { hashPassword } from "@/lib/auth/password";
-
+import { COLORWAYS, hashString } from "@/lib/media/shoe-art";
 /* ─────────────────────────── utilities ─────────────────────────── */
 
 /** Deterministic PRNG so seeding twice produces the same shop. */
@@ -51,18 +51,10 @@ const daysAgoSec = (days: number, hourOffset = 0): number =>
 
 /* ─────────────────────────── static data ─────────────────────────── */
 
-const COLORS: Record<string, string> = {
-  Black: "#1a1a1a",
-  White: "#f5f5f0",
-  Tan: "#c19a6b",
-  Olive: "#556b2f",
-  Navy: "#1f2a44",
-  Crimson: "#b01e2e",
-  Brown: "#6b4226",
-  Grey: "#8a8a8a",
-  Beige: "#d9c8a9",
-  Sky: "#7fb3d5",
-};
+/** Swatch hexes for product_options — straight from the art colorways. */
+const COLORS: Record<string, string> = Object.fromEntries(
+  COLORWAYS.map((c) => [c.nameEn, c.primary]),
+);
 
 const BRANDS = [
   { slug: "duronto", name: "Duronto" },
@@ -81,40 +73,7 @@ const CHILD_CATEGORIES = [
   { slug: "running", nameEn: "Running", nameBn: "রানিং", parent: "sports" },
 ];
 
-interface ProductSpec {
-  slug: string;
-  nameEn: string;
-  nameBn: string;
-  brand: string;
-  category: string;
-  gender: "men" | "women" | "kids" | "unisex";
-  priceTaka: number;
-  compareAtTaka?: number;
-  material: string;
-  tags: string;
-  featured?: boolean;
-  colorNames: string[];
-  /** Canonical UK size list for the product. */
-  sizes: string[];
-}
-
-const ADULT_SIZES = ["6", "7", "8", "9", "10", "11"];
-const KID_SIZES = ["1", "2", "3", "4", "5"];
-
-const PRODUCTS: ProductSpec[] = [
-  { slug: "urban-runner", nameEn: "Urban Runner", nameBn: "আরবান রানার", brand: "duronto", category: "running", gender: "men", priceTaka: 4200, compareAtTaka: 4900, material: "Engineered mesh upper, EVA midsole, rubber outsole", tags: "running দৌড় sports sneakers comfort আরাম daily", featured: true, colorNames: ["Black", "Grey", "Navy"], sizes: ADULT_SIZES },
-  { slug: "cloud-stride", nameEn: "Cloud Stride", nameBn: "ক্লাউড স্ট্রাইড", brand: "duronto", category: "running", gender: "women", priceTaka: 4600, material: "Knit upper, memory-foam insole", tags: "running দৌড় women মহিলা lightweight", colorNames: ["White", "Sky", "Beige"], sizes: ADULT_SIZES },
-  { slug: "street-canvas", nameEn: "Street Canvas", nameBn: "স্ট্রিট ক্যানভাস", brand: "meghna", category: "sneakers", gender: "unisex", priceTaka: 2400, compareAtTaka: 2800, material: "Cotton canvas, vulcanized rubber sole", tags: "canvas casual ক্যাজুয়াল college everyday", featured: true, colorNames: ["Black", "White", "Olive", "Crimson"], sizes: ADULT_SIZES },
-  { slug: "classic-derby", nameEn: "Classic Derby", nameBn: "ক্লাসিক ডার্বি", brand: "rupali", category: "formal", gender: "men", priceTaka: 5500, compareAtTaka: 6200, material: "Full-grain leather upper, leather-lined footbed", tags: "formal ফরমাল office অফিস leather wedding বিয়ে", featured: true, colorNames: ["Black", "Brown"], sizes: ADULT_SIZES },
-  { slug: "oxford-elite", nameEn: "Oxford Elite", nameBn: "অক্সফোর্ড এলিট", brand: "rupali", category: "formal", gender: "men", priceTaka: 6800, material: "Calfskin leather, stitched leather sole", tags: "formal ফরমাল premium oxford wedding বিয়ে", colorNames: ["Black", "Brown", "Tan"], sizes: ADULT_SIZES },
-  { slug: "monsoon-trek", nameEn: "Monsoon Trek", nameBn: "মনসুন ট্রেক", brand: "duronto", category: "boots", gender: "men", priceTaka: 5900, compareAtTaka: 6500, material: "Waterproof coated leather, lugged rubber outsole", tags: "boots বুট monsoon বর্ষা waterproof trek", colorNames: ["Olive", "Brown"], sizes: ADULT_SIZES },
-  { slug: "comfy-slide", nameEn: "Comfy Slide", nameBn: "কামফি স্লাইড", brand: "meghna", category: "sandals", gender: "unisex", priceTaka: 1200, compareAtTaka: 1500, material: "Soft EVA strap and footbed", tags: "sandals স্যান্ডেল slide home casual গরম", colorNames: ["Black", "Navy", "Grey"], sizes: ADULT_SIZES },
-  { slug: "leather-sandal-pro", nameEn: "Leather Sandal Pro", nameBn: "লেদার স্যান্ডেল প্রো", brand: "rupali", category: "sandals", gender: "men", priceTaka: 2200, material: "Vegetable-tanned leather straps", tags: "leather sandals স্যান্ডেল summer গরম", colorNames: ["Tan", "Brown"], sizes: ADULT_SIZES },
-  { slug: "trail-blaze", nameEn: "Trail Blaze", nameBn: "ট্রেইল ব্লেজ", brand: "duronto", category: "sports", gender: "men", priceTaka: 5200, compareAtTaka: 5800, material: "Ripstop upper, aggressive trail outsole", tags: "trail ট্রেইল hiking sports খেলা outdoor", colorNames: ["Olive", "Black", "Crimson"], sizes: ADULT_SIZES },
-  { slug: "campus-low", nameEn: "Campus Low", nameBn: "ক্যাম্পাস লো", brand: "meghna", category: "sneakers", gender: "kids", priceTaka: 1800, compareAtTaka: 2100, material: "Synthetic leather, flexible kids sole", tags: "kids বাচ্চা school স্কুল sneakers velcro", colorNames: ["White", "Sky"], sizes: KID_SIZES },
-  { slug: "prime-court", nameEn: "Prime Court", nameBn: "প্রাইম কোর্ট", brand: "meghna", category: "sneakers", gender: "unisex", priceTaka: 3200, compareAtTaka: 3800, material: "PU leather upper, cupsole", tags: "sneakers basketball court unisex", colorNames: ["White", "Navy", "Grey"], sizes: ADULT_SIZES },
-  { slug: "velvet-loafer", nameEn: "Velvet Loafer", nameBn: "ভেলভেট লোফার", brand: "rupali", category: "formal", gender: "women", priceTaka: 4800, material: "Velvet upper, padded insole", tags: "loafer লোফার women মহিলা party formal", colorNames: ["Black", "Crimson", "Navy"], sizes: ADULT_SIZES },
-];
+import { type ProductSpec, PRODUCTS, ADULT_SIZES, KID_SIZES } from "./demo-catalog";
 
 const SIZE_CHART_ROWS: { brand: string | null; cat: string | null; rows: [string, string, string, number][] }[] = [
   // shop-wide default (adult)
@@ -224,38 +183,37 @@ for (const spec of PRODUCTS) {
         productId,
         colorId: optionId,
         size,
-        sku: `${spec.slug.slice(0, 3).toUpperCase()}-${colorSlug.slice(0, 3).toUpperCase()}-${size}`,
+        sku: `${spec.slug.slice(0, 3).toUpperCase()}-${colorSlug.slice(0, 3).toUpperCase()}-${size}-${hashString(spec.slug).toString(36).slice(0, 4).toUpperCase()}`,
         barcode: `880${randInt(1000000000, 9999999999)}`,
         priceOverride: rand() < 0.12 ? paisa(spec.priceTaka + randInt(-3, 3) * 100) : null,
         stock,
         threshold: 4,
       });
     }
-    // one color-level image per color + a second angle sometimes
-    imageRows.push({
-      id: ulid(),
-      productId,
-      colorId: optionId,
-      r2Key: `products/${spec.slug}/${colorSlug}-1.webp`,
-      alt: `${spec.nameEn} — ${colorName}`,
-      sortOrder: colorIdx,
-      isPrimary: colorIdx === 0,
-    });
-    if (rand() < 0.6) {
+    // Four gallery images per color, rendered by the parametric art library:
+    // -1 side · -2 mirrored · -3 top · -4 detail (macro crop).
+    const views: [number, string, string][] = [
+      [1, `${spec.nameEn} — ${colorName}`, "side"],
+      [2, `${spec.nameEn} — ${colorName} (mirrored view)`, "mirrored"],
+      [3, `${spec.nameEn} — ${colorName} (top view)`, "top"],
+      [4, `${spec.nameEn} — ${colorName} (stitch detail)`, "detail"],
+    ];
+    for (const [n, alt] of views) {
       imageRows.push({
         id: ulid(),
         productId,
         colorId: optionId,
-        r2Key: `products/${spec.slug}/${colorSlug}-2.webp`,
-        alt: `${spec.nameEn} — ${colorName} side view`,
-        sortOrder: 10 + colorIdx,
-        isPrimary: false,
+        r2Key: `products/${spec.slug}/${colorSlug}-${n}.webp`,
+        alt,
+        sortOrder: (colorIdx + 1) * 10 + n,
+        isPrimary: colorIdx === 0 && n === 1,
       });
     }
   });
 }
 
-// Clamp the variant total into the required 40–100 band.
+// Variant count now scales with the 24-product catalog — cap per product so
+// no single product dominates (the old 40–100 total band was for 12 items).
 {
   const byProduct = new Map<string, VariantRow[]>();
   for (const v of variantRows) {
@@ -263,40 +221,8 @@ for (const spec of PRODUCTS) {
     list.push(v);
     byProduct.set(v.productId, list);
   }
-  if (variantRows.length > 100) {
-    let overflow = variantRows.length - 100;
-    for (const list of [...byProduct.values()].sort((a, b) => b.length - a.length)) {
-      while (overflow > 0 && list.length > 3) {
-        list.pop();
-        overflow--;
-      }
-      if (overflow === 0) break;
-    }
-  } else if (variantRows.length < 40) {
-    // Under 40: add missing color×size combos deterministically.
-    const existing = new Set(variantRows.map((v) => `${v.productId}:${v.colorId}:${v.size}`));
-    outer: for (const spec of PRODUCTS) {
-      const productId = productIds.get(spec.slug)!;
-      const colors = optionRows.filter((o) => o.productId === productId);
-      for (const color of colors) {
-        for (const size of spec.sizes) {
-          if (variantRows.length >= 45) break outer;
-          const key = `${productId}:${color.id}:${size}`;
-          if (existing.has(key)) continue;
-          variantRows.push({
-            id: ulid(),
-            productId,
-            colorId: color.id,
-            size,
-            sku: `${spec.slug.slice(0, 3).toUpperCase()}-${color.colorName.slice(0, 3).toUpperCase()}-${size}`,
-            barcode: `880${randInt(1000000000, 9999999999)}`,
-            priceOverride: null,
-            stock: randInt(4, 20),
-            threshold: 4,
-          });
-        }
-      }
-    }
+  for (const list of byProduct.values()) {
+    if (list.length > 30) list.length = 30;
   }
   variantRows.length = 0;
   for (const list of byProduct.values()) variantRows.push(...list);
@@ -435,7 +361,7 @@ CHILD_CATEGORIES.forEach((c, i) => {
 });
 PRODUCTS.forEach((p, i) => {
   stmts.push(
-    `INSERT INTO products (id, slug, name_bn, name_en, description_bn, description_en, brand_id, category_id, gender, material, tags, base_price, compare_at_price, status, is_featured, seo_title, seo_description, created_at, updated_at) VALUES (${q(productIds.get(p.slug)!)}, ${q(p.slug)}, ${q(p.nameBn)}, ${q(p.nameEn)}, ${q(`${p.nameBn} — ${p.material}। সারাদেশে ক্যাশ অন ডেলিভারি।`)}, ${q(`${p.nameEn} — ${p.material}. Cash on delivery nationwide.`)}, ${q(brandIds.get(p.brand)!)}, ${q(categoryIds.get(p.category)!)}, ${q(p.gender)}, ${q(p.material)}, ${q(p.tags)}, ${paisa(p.priceTaka)}, ${p.compareAtTaka ? paisa(p.compareAtTaka) : "null"}, ${q("active")}, ${p.featured ? 1 : 0}, ${qn(`${p.nameEn} | Juta Ghor`)}, ${qn(`Buy ${p.nameEn} (${p.nameBn}) online in Bangladesh. Free delivery over ৳3000 inside Dhaka.`)}, ${daysAgoSec(90 - i * 5)}, ${daysAgoSec(2)});`,
+    `INSERT INTO products (id, slug, name_bn, name_en, description_bn, description_en, brand_id, category_id, gender, material, tags, base_price, compare_at_price, status, is_featured, is_demo, seo_title, seo_description, created_at, updated_at) VALUES (${q(productIds.get(p.slug)!)}, ${q(p.slug)}, ${q(p.nameBn)}, ${q(p.nameEn)}, ${q(p.descBn)}, ${q(p.descEn)}, ${q(brandIds.get(p.brand)!)}, ${q(categoryIds.get(p.category)!)}, ${q(p.gender)}, ${q(p.material)}, ${q(p.tags)}, ${paisa(p.priceTaka)}, ${p.compareAtTaka ? paisa(p.compareAtTaka) : "null"}, ${q("active")}, ${p.featured ? 1 : 0}, 1, ${qn(`${p.nameEn} | Juta Ghor`)}, ${qn(`Buy ${p.nameEn} (${p.nameBn}) online in Bangladesh. Free delivery over ৳3000 inside Dhaka.`)}, ${daysAgoSec(90 - i * 5)}, ${daysAgoSec(2)});`,
   );
 });
 
@@ -452,7 +378,7 @@ for (const v of variantRows) {
 }
 for (const img of imageRows) {
   stmts.push(
-    `INSERT INTO product_images (id, product_id, color_id, r2_key, alt, sort_order, is_primary) VALUES (${q(img.id)}, ${q(img.productId)}, ${img.colorId ? q(img.colorId) : "null"}, ${q(img.r2Key)}, ${q(img.alt)}, ${img.sortOrder}, ${img.isPrimary ? 1 : 0});`,
+    `INSERT INTO product_images (id, product_id, color_id, r2_key, alt, sort_order, is_primary, is_demo) VALUES (${q(img.id)}, ${q(img.productId)}, ${img.colorId ? q(img.colorId) : "null"}, ${q(img.r2Key)}, ${q(img.alt)}, ${img.sortOrder}, ${img.isPrimary ? 1 : 0}, 1);`,
   );
 }
 
@@ -586,7 +512,7 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
           subtitleBn: "প্রতিটি মডেল প্রতিটি রঙ ও সাইজে — লাইভ স্টক আর ক্যাশ অন ডেলিভারি সুবিধায়।",
           subtitleEn: "Every model in every color and size — with live stock and cash on delivery.",
           ctaLabelBn: "শপিং শুরু করুন", ctaLabelEn: "Shop now",
-          href: "/products", imageKey: "content/hero-1200.webp", mobileImageKey: "content/look1.webp",
+          href: "/products", imageKey: "content/hero-1-1600.webp", mobileImageKey: "content/hero-1-960.webp",
         },
         {
           eyebrowBn: "ঈদ কালেকশন ২০২৬", eyebrowEn: "Eid Collection 2026",
@@ -594,7 +520,7 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
           subtitleBn: "চামড়ার ফিনিশ, আরামদায়ক ফিট — ঈদের প্রতিটি মুহূর্তের জন্য।",
           subtitleEn: "Leather finishes and a comfortable fit for every Eid moment.",
           ctaLabelBn: "কালেকশন দেখুন", ctaLabelEn: "Shop the collection",
-          href: "/products?category=formal", imageKey: "content/look3.webp", mobileImageKey: "content/look3.webp",
+          href: "/products?category=formal", imageKey: "content/hero-2-1600.webp", mobileImageKey: "content/hero-2-960.webp",
         },
         {
           eyebrowBn: "স্ট্রিট স্টাইল", eyebrowEn: "Street style",
@@ -602,7 +528,7 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
           subtitleBn: "ক্যানভাস থেকে রানিং — স্টক লাইভ, সাইজ সব আছে।",
           subtitleEn: "Canvas to running — live stock, every size.",
           ctaLabelBn: "স্নিকার্স দেখুন", ctaLabelEn: "Shop sneakers",
-          href: "/products?category=sneakers", imageKey: "content/look4.webp", mobileImageKey: "content/look4.webp",
+          href: "/products?category=sneakers", imageKey: "content/hero-3-1600.webp", mobileImageKey: "content/hero-3-960.webp",
         },
       ],
     },
@@ -612,10 +538,10 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
     type: "promo_tiles",
     config: {
       tiles: [
-        { titleBn: "মেন", titleEn: "Men", href: "/products?gender=men", imageKey: "categories/men.webp" },
-        { titleBn: "উমেন", titleEn: "Women", href: "/products?gender=women", imageKey: "categories/women.webp" },
-        { titleBn: "কিডস", titleEn: "Kids", href: "/products?gender=kids", imageKey: "categories/kids.webp" },
-        { titleBn: "সেল", titleEn: "Sale", href: "/products?sale=1", imageKey: "content/look2.webp" },
+        { titleBn: "মেন", titleEn: "Men", href: "/products?gender=men", imageKey: "content/tile-men.webp" },
+        { titleBn: "উমেন", titleEn: "Women", href: "/products?gender=women", imageKey: "content/tile-women.webp" },
+        { titleBn: "কিডস", titleEn: "Kids", href: "/products?gender=kids", imageKey: "content/tile-kids.webp" },
+        { titleBn: "সেল", titleEn: "Sale", href: "/products?sale=1", imageKey: "content/tile-sale.webp" },
       ],
     },
   },
@@ -643,7 +569,7 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
       titleBn: "ঈদ কালেকশন ২০২৬", titleEn: "Eid Collection 2026",
       bodyBn: "প্রিমিয়াম ফরমাল ও স্নিকার্স — আপনার পছন্দের রঙে।", bodyEn: "Premium formal & sneakers — in your color.",
       ctaLabelBn: "কালেকশন দেখুন", ctaLabelEn: "Shop the collection",
-      href: "/products?category=formal", imageKey: "content/look2.webp",
+      href: "/products?category=formal", imageKey: "content/banner-eid-1600.webp",
     },
   },
   {
@@ -699,9 +625,69 @@ const SECTION_SEEDS: { key: string; type: string; config: Record<string, unknown
 ];
 SECTION_SEEDS.forEach((s, i) => {
   stmts.push(
-    `INSERT INTO homepage_sections (id, seed_key, type, sort, is_visible, status, config_json, updated_at) VALUES (${q(ulid())}, ${q(s.key)}, ${q(s.type)}, ${i}, 1, 'published', ${q(JSON.stringify(s.config))}, ${daysAgoSec(1)}) ON CONFLICT(seed_key) DO NOTHING;`,
+    `INSERT INTO homepage_sections (id, seed_key, type, sort, is_visible, status, is_demo, config_json, updated_at) VALUES (${q(ulid())}, ${q(s.key)}, ${q(s.type)}, ${i}, 1, 'published', 1, ${q(JSON.stringify(s.config))}, ${daysAgoSec(1)}) ON CONFLICT(seed_key) DO NOTHING;`,
   );
 });
+
+/* ───────────── demo reviews (is_demo=1; removed with demo data) ───────────── */
+
+const REVIEW_SEEDS: {
+  productSlug: string;
+  authorBn: string;
+  authorEn: string;
+  cityBn: string;
+  cityEn: string;
+  rating: number;
+  textBn: string;
+  textEn: string;
+  days: number;
+}[] = [
+  { productSlug: "urban-runner", authorBn: "তানভীর হাসান", authorEn: "Tanvir Hasan", cityBn: "ধানমন্ডি, ঢাকা", cityEn: "Dhanmondi, Dhaka", rating: 5, textBn: "প্রতিদিন অফিস ফেরাগামি দৌড়াই — এক মাস পরেও সোল দুর্দান্ত, পা ব্যথা হয় না।", textEn: "I jog home from work daily — a month in, the sole is holding up and my feet feel great.", days: 12 },
+  { productSlug: "urban-runner", authorBn: "শাকিল আহমেদ", authorEn: "Shakil Ahmed", cityBn: "উত্তরা, ঢাকা", cityEn: "Uttara, Dhaka", rating: 4, textBn: "সাইজ এক নম্বর বড় নিলে পারফেক্ট ফিট। মেশ সত্যিই হালকা।", textEn: "Go one size up for a perfect fit. The mesh is genuinely light.", days: 25 },
+  { productSlug: "urban-runner", authorBn: "মিম আক্তার", authorEn: "Mim Akter", cityBn: "সিলেট", cityEn: "Sylhet", rating: 5, textBn: "ডেলিভারি দুই দিনে পেয়েছি, রঙ ছবির মতোই। দামের তুলনায় সেরা।", textEn: "Delivered in two days and the color matches the photos. Best value at this price.", days: 40 },
+  { productSlug: "street-canvas", authorBn: "রাফসান জাহিদ", authorEn: "Rafsan Zahid", cityBn: "চট্টগ্রাম", cityEn: "Chattogram", rating: 5, textBn: "ভার্সিটির সাথে ক্লাসিক লুক — ক্যানভাসের মান ভালো, এক্সচেঞ্জও সহজ ছিল।", textEn: "Classic look with any university outfit — good canvas quality and an easy exchange.", days: 9 },
+  { productSlug: "street-canvas", authorBn: "নাজমুল ইসলাম", authorEn: "Nazmul Islam", cityBn: "খুলনা", cityEn: "Khulna", rating: 4, textBn: "সাদা রঙটা একটু তাড়াতাড়ি নোংরা হয়, তবে ধুলে আবার নতুন।", textEn: "The white pair picks up dirt fast, but a wash brings it right back.", days: 33 },
+  { productSlug: "classic-derby", authorBn: "ফারহান চৌধুরী", authorEn: "Farhan Chowdhury", cityBn: "গুলশান, ঢাকা", cityEn: "Gulshan, Dhaka", rating: 5, textBn: "বিয়ের জন্য নিয়েছিলাম — লেদারের ফিনিশ অসাধারণ, সবাই জিজ্ঞেস করছিল কোথা থেকে।", textEn: "Bought it for a wedding — the leather finish is superb, everyone asked where from.", days: 18 },
+  { productSlug: "classic-derby", authorBn: "ইমরান কবির", authorEn: "Imran Kabir", cityBn: "রাজশাহী", cityEn: "Rajshahi", rating: 4, textBn: "অফিসে রোজ পরি; প্রথম সপ্তাহে একটু কড়া ছিল, এখন আরামদায়ক।", textEn: "Daily office wear; stiff the first week, comfortable since.", days: 50 },
+  { productSlug: "sky-pop", authorBn: "সাদিয়া রহমান", authorEn: "Sadia Rahman", cityBn: "মিরপুর, ঢাকা", cityEn: "Mirpur, Dhaka", rating: 5, textBn: "নিট আপার এত নরম যে বাসে দাঁড়িয়ে থাকাও আরাম। ক্রিম রঙ প্রিমিয়াম লাগে।", textEn: "The knit is so soft that even the bus ride feels comfortable. Cream looks premium.", days: 7 },
+  { productSlug: "sky-pop", authorBn: "তাসনিম হক", authorEn: "Tasnim Haque", cityBn: "বরিশাল", cityEn: "Barishal", rating: 4, textBn: "সোল আরেকটু মোটা হলে পারফেক্ট হতো, তবু দামের তুলনায় ভালো।", textEn: "A thicker sole would make it perfect, but still good value.", days: 21 },
+  { productSlug: "comfy-slide", authorBn: "জুনায়েদ আলম", authorEn: "Junaid Alam", cityBn: "মালিবাগ, ঢাকা", cityEn: "Malibagh, Dhaka", rating: 5, textBn: "ঘরে ভ্রমণে সব জায়গায় সাথে; EVA ফুটবেড বাস্তবেই নরম।", textEn: "Worn indoors and on trips alike; the EVA footbed really is soft.", days: 15 },
+  { productSlug: "comfy-slide", authorBn: "রিয়া চৌধুরী", authorEn: "Riya Chowdhury", cityBn: "কক্সবাজার", cityEn: "Cox's Bazar", rating: 4, textBn: "সমুদ্রে নিয়ে গিয়েছিলাম — পানিতে ভালোই চলে, দ্রুত শুকায়।", textEn: "Took it to the beach — handled the water fine and dries fast.", days: 28 },
+  { productSlug: "monsoon-trek", authorBn: "আরিফুল ইসলাম", authorEn: "Ariful Islam", cityBn: "রংপুর", cityEn: "Rangpur", rating: 5, textBn: "বর্ষায় কাদা-জলে প্রতিদিন হাঁটি — ভেতরে এক ফোঁটা পানিও ঢুকেনি।", textEn: "Daily walks through monsoon slush — not a drop got inside.", days: 35 },
+  { productSlug: "velvet-loafer", authorBn: "মেহজাবিন কারিম", authorEn: "Mehzabin Karim", cityBn: "বনানী, ঢাকা", cityEn: "Banani, Dhaka", rating: 5, textBn: "গাউনের সাথে ভেলভেটটা জমে গেছে; ইনসোলে সারারাত দাঁড়ানো সহজ লেগেছে।", textEn: "The velvet pairs beautifully with gowns; the insole made a whole evening of standing easy.", days: 11 },
+  { productSlug: "jute-twin-strap", authorBn: "সুমাইয়া ইসলাম", authorEn: "Sumaiya Islam", cityBn: "যশোর", cityEn: "Jashore", rating: 5, textBn: "পাটের ফুটবেড দেখতে ও পরতে দুটোই ভালো; দেশি-মডার্ন লুক পেয়েছি।", textEn: "The jute footbed looks and wears well — a proper desi-modern look.", days: 30 },
+];
+for (const r of REVIEW_SEEDS) {
+  const productId = productIds.get(r.productSlug);
+  if (!productId) continue;
+  stmts.push(
+    `INSERT INTO product_reviews (id, product_id, author_bn, author_en, city_bn, city_en, rating, text_bn, text_en, is_demo, created_at) VALUES (${q(ulid())}, ${q(productId)}, ${q(r.authorBn)}, ${q(r.authorEn)}, ${q(r.cityBn)}, ${q(r.cityEn)}, ${r.rating}, ${q(r.textBn)}, ${q(r.textEn)}, 1, ${daysAgoSec(r.days)});`,
+  );
+}
+
+/* ───────────── media credits for the demo marketing media ───────────── */
+
+/** Every demo marketing asset carries a credit row (photographer/source or
+ * "generated in code"); admin-uploaded real photos replace these rows. */
+const MEDIA_CREDIT_SEEDS: { key: string; title: string; photographer: string; source: string; license: string }[] = [
+  ...["1", "2", "3"].flatMap((n) => [
+    { key: `content/hero-${n}-1600.webp`, title: `Hero slide ${n} (desktop 16:7)`, photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source" },
+    { key: `content/hero-${n}-960.webp`, title: `Hero slide ${n} (mobile 4:5)`, photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source" },
+  ]),
+  ...["men", "women", "kids", "sale"].map((t) => ({
+    key: `content/tile-${t}.webp`, title: `Promo tile — ${t} (4:5)`, photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source",
+  })),
+  ...["sneakers", "formal", "sandals", "boots", "sports", "running"].map((t) => ({
+    key: `categories/${t}.webp`, title: `Category tile — ${t} (4:5)`, photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source",
+  })),
+  { key: "content/banner-eid-1600.webp", title: "Eid banner (3:1)", photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source" },
+  { key: "content/banner-eid-m.webp", title: "Eid banner (mobile 4:5)", photographer: "Juta Ghor studio (in-code art)", source: "generated", license: "In-code artwork — no third-party source" },
+];
+for (const c of MEDIA_CREDIT_SEEDS) {
+  stmts.push(
+    `INSERT INTO media_credits (id, r2_key, title, photographer, source_url, license, created_at, updated_at) VALUES (${q(ulid())}, ${q(c.key)}, ${q(c.title)}, ${q(c.photographer)}, ${q(c.source)}, ${q(c.license)}, ${daysAgoSec(1)}, ${daysAgoSec(1)}) ON CONFLICT(r2_key) DO UPDATE SET title=excluded.title, photographer=excluded.photographer, source_url=excluded.source_url, license=excluded.license, updated_at=excluded.updated_at;`,
+  );
+}
 
 // Static pages (Pages module) — idempotent via slug.
 const PAGE_SEEDS: {

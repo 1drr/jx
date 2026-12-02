@@ -19,7 +19,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Link, usePathname } from "@/i18n/routing";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/features/cart/cart-context";
 import { ThemeToggle } from "@/features/theme/theme-toggle";
@@ -64,7 +64,6 @@ export function StoreHeader({
 }) {
   const t = useTranslations("nav");
   const locale = useLocale();
-  const pathname = usePathname();
   const { count, openCart } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -74,9 +73,15 @@ export function StoreHeader({
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    // Sale highlight follows the query param after mount (no SSR mismatch).
-    setSaleActive(window.location.search.includes("sale=1"));
-    return () => window.removeEventListener("scroll", onScroll);
+    // Sale highlight follows the query param after mount (no SSR mismatch);
+    // one-frame defer avoids a sync setState inside the effect body.
+    const raf = requestAnimationFrame(() =>
+      setSaleActive(window.location.search.includes("sale=1")),
+    );
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   return (

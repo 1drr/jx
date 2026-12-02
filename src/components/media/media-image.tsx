@@ -46,10 +46,16 @@ export function MediaImage({
   const ok = src != null && !failed;
 
   useEffect(() => {
-    setFailed(false);
-    setLoaded(false);
-    // Cached images can finish before React attaches onLoad.
-    if (imgRef.current?.complete) setLoaded(true);
+    // One-frame defer: setState directly inside an effect body cascades
+    // renders (react-hooks/set-state-in-effect); the visual result is the
+    // same because the first paint shows the placeholder either way.
+    const raf = requestAnimationFrame(() => {
+      setFailed(false);
+      setLoaded(false);
+      // Cached images can finish before React attaches onLoad.
+      if (imgRef.current?.complete) setLoaded(true);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [src]);
 
   return (

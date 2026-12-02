@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { MediaImage } from "@/components/media/media-image";
 import { Price } from "@/components/ui/price";
 import { Link } from "@/i18n/routing";
 import { useCart } from "@/features/cart/cart-context";
 import { ProductCardSkeleton } from "@/features/catalog/components/product-card";
+
+/** Hydration gate helper — no store, just server-vs-client snapshots. */
+const noopSubscribe = () => () => {};
 
 /**
  * Cart page — full cart with live line editing (the drawer is the quick
@@ -19,8 +22,10 @@ export default function CartPage() {
   const t = useTranslations("cart");
   const locale = useLocale();
   const { lines, setQuantity, removeLine, count } = useCart();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // Hydration gate without a setState-in-effect cascade (react-hooks rule):
+  // server snapshot renders the skeleton, the client snapshot flips to the
+  // live cart right after hydration.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   if (!mounted) {
     return (

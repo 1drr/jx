@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
  * Wishlist — localStorage-backed saved products with a lightweight
@@ -34,25 +34,41 @@ function read(): WishItem[] {
 }
 
 function write(items: WishItem[]) {
+  snapshotCache = null; // invalidate before the event re-reads
   window.localStorage.setItem(KEY, JSON.stringify(items.slice(0, 100)));
   window.dispatchEvent(new Event(WISHLIST_EVENT));
 }
 
-export function useWishlist() {
-  const [items, setItems] = useState<WishItem[]>([]);
-  const [ready, setReady] = useState(false);
+/**
+ * useSyncExternalStore needs a stable snapshot between store changes —
+ * cache the parsed array and invalidate on writes and cross-tab events.
+ */
+let snapshotCache: WishItem[] | null = null;
+function snapshot(): WishItem[] {
+  snapshotCache ??= read();
+  return snapshotCache;
+}
+const EMPTY: WishItem[] = [];
 
-  useEffect(() => {
-    const sync = () => setItems(read());
-    sync();
-    setReady(true);
-    window.addEventListener(WISHLIST_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(WISHLIST_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
+function subscribe(onChange: () => void) {
+  const listener = () => {
+    snapshotCache = null; // storage events from other tabs bypass write()
+    onChange();
+  };
+  window.addEventListener(WISHLIST_EVENT, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(WISHLIST_EVENT, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+/** Hydration gate helper — no store, just server-vs-client snapshots. */
+const noopSubscribe = () => () => {};
+
+export function useWishlist() {
+  const items = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const has = useCallback(
     (slug: string) => items.some((i) => i.slug === slug),

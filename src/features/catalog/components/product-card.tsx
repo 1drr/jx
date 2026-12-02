@@ -13,6 +13,8 @@ import type { ProductCard as ProductCardData } from "@/features/home/queries";
 
 const DOT_LIMIT = 4;
 const NEW_WINDOW_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+/** Import-time clock (not render-time) for the "new arrivals" badge. */
+const NOW_MS = Date.now();
 
 /**
  * Storefront product card — the most visible component, retail-grade:
@@ -52,7 +54,10 @@ export function ProductCard({
         ((product.compareAtPrice! - product.basePrice) / product.compareAtPrice!) * 100,
       )
     : 0;
-  const isNew = Date.now() - new Date(product.createdAt).getTime() < NEW_WINDOW_MS;
+  // One clock read per module load — Date.now() during render is impure
+  // (react-hooks/purity) and "new" is approximate by design anyway.
+  const isNew =
+    NOW_MS - new Date(product.createdAt).getTime() < NEW_WINDOW_MS;
   const colorDots = (product.colors ?? "")
     .split(",")
     .map((hex) => hex.trim())

@@ -29,7 +29,7 @@ export default async function ProductPage({
   const product = await getProductBySlug(db, slug);
   if (!product) notFound();
 
-  const { product: p, brand, category, options, images, variants } = product;
+  const { product: p, brand, category, options, images } = product;
   const related = await getRelatedProducts(db, p.id, p.categoryId, 4);
   const bn = locale === "bn";
 

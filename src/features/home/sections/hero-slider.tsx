@@ -108,9 +108,17 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
                   {eyebrow && (
                     <p className="text-overline uppercase text-accent-700">{eyebrow}</p>
                   )}
-                  <h1 className="mt-3 text-display text-balance">
-                    <span lang={locale === "bn" ? "bn" : undefined}>{title}</span>
-                  </h1>
+                  {/* One document h1 (the first slide); later slides are h2
+                      so the page keeps a single top-level heading. */}
+                  {i === 0 ? (
+                    <h1 className="mt-3 text-display text-balance">
+                      <span lang={locale === "bn" ? "bn" : undefined}>{title}</span>
+                    </h1>
+                  ) : (
+                    <h2 className="mt-3 text-display text-balance">
+                      <span lang={locale === "bn" ? "bn" : undefined}>{title}</span>
+                    </h2>
+                  )}
                   {subtitle && (
                     <p className="mt-4 max-w-lg text-body-lg text-muted-c">
                       <span lang={locale === "bn" ? "bn" : undefined}>{subtitle}</span>

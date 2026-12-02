@@ -47,7 +47,7 @@ export function PromoTiles({ config, locale }: SectionComponentProps) {
 											className="h-full w-full"
 											imgClassName="transition-transform duration-300 group-hover:scale-[1.03]"
 										/>
-										{/* Flat overlay chip — tonal surface, 1px border, no shadow */}
+										{/* Flat overlay chip — tonal surface, 1px border only */}
 										<span className="absolute bottom-3 left-3 rounded-md border border-border bg-surface-raised/95 px-3 py-1.5 text-body-sm font-semibold text-text">
 											<span lang={locale === "bn" ? "bn" : undefined}>{title}</span>
 										</span>

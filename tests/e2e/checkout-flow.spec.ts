@@ -31,9 +31,10 @@ test("PDP → cart → checkout → order confirmation", async ({ page }) => {
     .selectOption({ label: "Dhaka" });
   await page.getByRole("button", { name: /place order/i }).click();
 
-  // 4 · Confirmation with the order number; cart is cleared.
+  // 4 · Confirmation with the order number; cart is cleared. The route
+  // announcer echoes the heading — match the heading role, not the text.
   await page.waitForURL(/\/checkout\/success\?order=JG-/, { timeout: 20000 });
-  await expect(page.getByText(/order placed/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /order placed/i })).toBeVisible();
   await page.goto("/en/cart");
   await expect(page.getByText(/your cart is empty/i)).toBeVisible();
 });

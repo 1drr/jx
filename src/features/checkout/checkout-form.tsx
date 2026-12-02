@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Banknote, Loader2, Lock, Smartphone, Wallet } from "lucide-react";
@@ -10,7 +10,6 @@ import { useRouter as useI18nRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/features/cart/cart-context";
 import { placeOrderAction } from "@/lib/orders/order-actions";
-import type { ShippingZoneView } from "@/features/store/data";
 
 interface ZoneView {
   name: string;
@@ -26,6 +25,9 @@ const DIVISIONS = [
   "Dhaka", "Chattogram", "Khulna", "Rajshahi", "Sylhet", "Barishal", "Rangpur", "Mymensingh",
 ];
 
+/** Hydration gate helper — no store, just server-vs-client snapshots. */
+const noopSubscribe = () => () => {};
+
 /**
  * Checkout form — contact + shipping + payment (COD, or manual bKash/Nagad
  * transfer with sender number + transaction id) and an order summary with a
@@ -39,8 +41,8 @@ export function CheckoutForm({ zones }: { zones: ZoneView[] }) {
   const i18nRouter = useI18nRouter();
   const router = useRouter();
   const { lines, clearCart } = useCart();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  // Hydration gate without a setState-in-effect cascade (react-hooks rule).
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const [form, setForm] = useState({
     name: "",
